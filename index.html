@@ -6,55 +6,48 @@
   <title>Shopee Affiliate Content Studio</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons UMD -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <!-- JSZip for ZIP download -->
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- JSZip CDN untuk unduh seluruh gambar storyboard dalam 1 file ZIP -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    /* Custom scrollbar halus */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    ::-webkit-scrollbar-track {
-      background: #f5f5f5;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #d4d4d4;
-      border-radius: 9999px;
+    .toast-enter {
+      animation: slideUp 0.25s ease-out;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #a3a3a3;
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
   </style>
 </head>
 <body class="min-h-screen bg-neutral-50 text-neutral-900 flex flex-col md:flex-row">
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-sm font-medium text-white bg-neutral-900 border border-orange-500/40 transition-all">
-    <span id="toast-icon"></span>
-    <span id="toast-message"></span>
-  </div>
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
 
-  <!-- Mobile Top Bar -->
-  <div class="md:hidden bg-black text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40">
-    <div class="flex items-center gap-2">
+  <!-- Mobile Header -->
+  <header class="md:hidden bg-black text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+    <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center font-black text-white">S</div>
-      <span class="font-bold text-sm tracking-tight">SHOPEE AFFILIATE STUDIO</span>
+      <span class="font-extrabold text-sm tracking-tight">SHOPEE AFFILIATE STUDIO</span>
     </div>
-    <button id="mobile-menu-btn" class="p-2 text-neutral-300 hover:text-white" aria-label="Toggle Menu">
+    <button id="btn-mobile-menu" type="button" class="p-2 text-neutral-300 hover:text-white rounded-lg">
       <i data-lucide="menu" class="w-6 h-6"></i>
     </button>
-  </div>
+  </header>
 
-  <!-- Sidebar Navigation -->
+  <!-- Sidebar Navigasi -->
   <aside id="sidebar" class="hidden md:flex flex-col w-full md:w-72 bg-black text-white shrink-0 border-r border-neutral-800">
     <div class="p-6 border-b border-neutral-800 hidden md:block">
       <div class="flex items-center gap-3 mb-2">
@@ -74,117 +67,50 @@
     <nav id="nav-container" class="flex-1 p-3 space-y-1"></nav>
 
     <div class="p-4 border-t border-neutral-800">
-      <div class="bg-neutral-900 rounded-xl p-3 flex items-center justify-between">
+      <div id="api-status-badge" class="bg-neutral-900 rounded-xl p-3 flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span id="api-status-text" class="text-xs text-neutral-300 font-medium">Siap (Isi API Key)</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-xs text-neutral-300 font-medium">Siap Digunakan</span>
         </div>
         <i data-lucide="shield-check" class="w-4 h-4 text-orange-400"></i>
       </div>
     </div>
   </aside>
 
-  <!-- Main Content Area -->
+  <!-- Area Konten Utama -->
   <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
-    <!-- DEMO Banner -->
-    <div id="demo-banner" class="hidden mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 items-start gap-3">
+    <div id="demo-banner" class="hidden mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
       <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
       <div class="text-sm text-amber-900">
         <span class="font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded mr-2 text-xs">DEMO</span>
-        Hasil saat ini menggunakan data contoh karena API belum dihubungkan atau gagal merespons. Anda tetap dapat mengedit, menyalin, dan mengunduh pratinjau seluruh alur aplikasi.
+        Hasil saat ini menggunakan data contoh karena API belum terhubung atau gagal dipanggil. Anda tetap dapat mengedit, menyalin, dan mencoba seluruh alur aplikasi.
       </div>
     </div>
 
-    <!-- Dynamic Page Container -->
     <div id="page-content"></div>
   </main>
 
   <!-- Modal Edit Prompt -->
-  <div id="prompt-modal" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center p-4">
+  <div id="prompt-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
       <h3 id="prompt-modal-title" class="font-bold text-neutral-900">Edit Prompt Gambar</h3>
       <textarea id="prompt-modal-textarea" rows="5" class="w-full p-3 rounded-xl border border-neutral-300 text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
       <div class="flex justify-end gap-2">
-        <button id="prompt-modal-cancel" class="px-4 py-2 rounded-xl border border-neutral-300 text-xs font-bold hover:bg-neutral-50">
-          Batal
-        </button>
-        <button id="prompt-modal-save" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-orange-600">
+        <button id="prompt-modal-cancel" type="button" class="px-4 py-2 rounded-xl border border-neutral-300 text-xs font-bold hover:bg-neutral-50">Batal</button>
+        <button id="prompt-modal-save" type="button" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Simpan &amp; Generate
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Input File Tersembunyi untuk Upload Produk -->
+  <input id="global-file-input" type="file" accept="image/jpeg,image/jpg,image/png" class="hidden" />
+
   <script>
     // =========================================================
-    // 1. KONSTANTA & SKEMA SQL
+    // 1. KONSTANTA & DATA MASTER
     // =========================================================
-    const DATABASE_SQL_SCHEMA = `-- SKEMA DATABASE SQL: SHOPEE AFFILIATE CONTENT STUDIO
--- Kompatibel dengan PostgreSQL / MySQL (disesuaikan tipe data)
-
-CREATE TABLE users (
-    id VARCHAR(36) PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE api_configurations (
-    id VARCHAR(36) PRIMARY KEY,
-    user_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE,
-    provider_name VARCHAR(50) DEFAULT 'gemini',
-    model_text VARCHAR(100) DEFAULT 'gemini-3-flash-preview',
-    model_image VARCHAR(100) DEFAULT 'gemini-3.1-flash-image',
-    is_active BOOLEAN DEFAULT TRUE,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    -- Catatan Keamanan: API Key disimpan di Environment Variable backend (.env)
-);
-
-CREATE TABLE projects (
-    id VARCHAR(36) PRIMARY KEY,
-    user_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE,
-    product_name VARCHAR(200) NOT NULL,
-    product_price VARCHAR(50),
-    product_benefits TEXT,
-    target_audience VARCHAR(200),
-    promo_info TEXT,
-    reference_image_url TEXT NOT NULL,
-    storyboard_type VARCHAR(50) NOT NULL,
-    vo_style VARCHAR(50) NOT NULL,
-    vo_duration_sec INT NOT NULL,
-    caption_style VARCHAR(50) NOT NULL,
-    aspect_ratio VARCHAR(10) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE storyboard_scenes (
-    id VARCHAR(36) PRIMARY KEY,
-    project_id VARCHAR(36) REFERENCES projects(id) ON DELETE CASCADE,
-    scene_number INT NOT NULL,
-    visual_description TEXT,
-    image_prompt TEXT NOT NULL,
-    product_position VARCHAR(150),
-    camera_angle VARCHAR(150),
-    lighting VARCHAR(150),
-    background VARCHAR(150),
-    overlay_text VARCHAR(255),
-    duration_label VARCHAR(20),
-    generated_image_url TEXT,
-    is_demo BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE generated_contents (
-    id VARCHAR(36) PRIMARY KEY,
-    project_id VARCHAR(36) REFERENCES projects(id) ON DELETE CASCADE,
-    voice_over_script TEXT,
-    caption_whatsapp TEXT,
-    caption_facebook TEXT,
-    caption_instagram TEXT,
-    hashtags_json TEXT, -- JSON array berisi tepat 10 hashtag
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);`;
-
     const NAV_ITEMS = [
       { id: 'beranda', label: 'Beranda', icon: 'home' },
       { id: 'storyboard', label: 'Generate Storyboard', icon: 'layout-template' },
@@ -216,36 +142,36 @@ CREATE TABLE generated_contents (
     const VO_DURATIONS = [10, 15, 20, 30, 45, 60];
 
     const VOICE_TYPES = [
-      { id: 'anak-laki', label: 'Anak Laki-laki', voiceName: 'Puck', stylePrompt: 'Bacakan dengan suara anak laki-laki Indonesia yang ceria, polos, bersemangat, dan nada agak tinggi.' },
-      { id: 'anak-perempuan', label: 'Anak Perempuan', voiceName: 'Leda', stylePrompt: 'Bacakan dengan suara anak perempuan Indonesia yang ceria, manis, lembut, dan nada tinggi.' },
-      { id: 'dewasa-laki', label: 'Dewasa Laki-laki', voiceName: 'Orus', stylePrompt: 'Bacakan dengan suara pria dewasa Indonesia yang ramah, meyakinkan, santai, dan artikulasi jelas.' },
-      { id: 'dewasa-perempuan', label: 'Dewasa Perempuan', voiceName: 'Kore', stylePrompt: 'Bacakan dengan suara wanita dewasa Indonesia yang hangat, natural, antusias, dan komunikatif.' },
-      { id: 'kakek', label: 'Kakek', voiceName: 'Charon', stylePrompt: 'Bacakan dengan suara kakek tua Indonesia yang bijak, lembut, sedikit serak, dan tempo bicara lebih pelan.' },
-      { id: 'nenek', label: 'Nenek', voiceName: 'Gacrux', stylePrompt: 'Bacakan dengan suara nenek tua Indonesia yang penyayang, tenang, hangat, dan tempo bicara santai.' }
+      { id: 'anak-laki', label: 'Anak Laki-laki', voiceName: 'Puck', stylePrompt: 'Ucapkan dengan suara anak laki-laki yang ceria, lincah, dan polos.' },
+      { id: 'anak-perempuan', label: 'Anak Perempuan', voiceName: 'Leda', stylePrompt: 'Ucapkan dengan suara anak perempuan yang manis, ramah, dan ceria.' },
+      { id: 'dewasa-laki', label: 'Dewasa Laki-laki', voiceName: 'Charon', stylePrompt: 'Ucapkan dengan suara pria dewasa yang mantap, jelas, dan meyakinkan.' },
+      { id: 'dewasa-perempuan', label: 'Dewasa Perempuan', voiceName: 'Kore', stylePrompt: 'Ucapkan dengan suara wanita dewasa yang hangat, natural, dan komunikatif.' },
+      { id: 'kakek', label: 'Kakek', voiceName: 'Orus', stylePrompt: 'Ucapkan dengan suara kakek tua yang bijak, pelan, dan kebapakan.' },
+      { id: 'nenek', label: 'Nenek', voiceName: 'Gacrux', stylePrompt: 'Ucapkan dengan suara nenek tua yang lembut, sabar, dan penuh kasih.' }
     ];
 
     const VO_EMOTIONS = [
-      { id: 'hangat-bersahabat', label: 'Hangat & Bersahabat', prompt: 'hangat dan bersahabat, suara tersenyum dan akrab seperti mengobrol dengan teman dekat, cocok untuk soft selling' },
-      { id: 'antusias-energi', label: 'Antusias & Penuh Energi', prompt: 'antusias dan penuh energi, bertenaga dengan intonasi naik-turun yang jelas dan menggugah, cocok untuk promo dan flash sale' },
-      { id: 'tenang-menenangkan', label: 'Tenang & Menenangkan', prompt: 'tenang dan menenangkan, suara lembut, rileks, dan tempo pelan, cocok untuk storytelling santai' },
-      { id: 'serius-berwibawa', label: 'Serius & Berwibawa', prompt: 'serius dan berwibawa, artikulasi tegas, mantap, dan bernada formal' },
-      { id: 'sedih-melankolis', label: 'Sedih & Melankolis', prompt: 'sedih dan melankolis, penuh empati dan perasaan mendalam, cocok untuk cerita yang menyentuh' },
-      { id: 'tegang-misterius', label: 'Tegang & Misterius', prompt: 'tegang dan misterius, nada rendah dengan jeda dramatis untuk membangun rasa penasaran pada hook' },
-      { id: 'kesal-tegas', label: 'Kesal & Tegas', prompt: 'kesal namun tegas terkendali, intonasi tajam dan berkarakter untuk adegan karakter' },
-      { id: 'ceria-lucu', label: 'Ceria & Lucu', prompt: 'ceria dan lucu, sangat ekspresif, santai, dan playful untuk nuansa komedi' }
+      { id: 'hangat-bersahabat', label: '1) Hangat & Bersahabat', prompt: 'hangat dan bersahabat, suara tersenyum dan akrab cocok untuk soft selling' },
+      { id: 'antusias-energi', label: '2) Antusias & Penuh Energi', prompt: 'antusias dan penuh energi, bertenaga dengan naik-turun nada yang jelas cocok untuk promo dan flash sale' },
+      { id: 'tenang-menenangkan', label: '3) Tenang & Menenangkan', prompt: 'tenang dan menenangkan, lembut dan pelan cocok untuk storytelling santai' },
+      { id: 'serius-berwibawa', label: '4) Serius & Berwibawa', prompt: 'serius dan berwibawa, artikulasi tegas dan formal' },
+      { id: 'sedih-melankolis', label: '5) Sedih & Melankolis', prompt: 'sedih dan melankolis, penuh empati cocok untuk cerita menyentuh' },
+      { id: 'tegang-misterius', label: '6) Tegang & Misterius', prompt: 'tegang dan misterius, nada rendah dengan jeda dramatis cocok untuk hook penasaran' },
+      { id: 'kesal-tegas', label: '7) Kesal & Tegas', prompt: 'kesal dan tegas namun terkendali cocok untuk adegan karakter' },
+      { id: 'ceria-lucu', label: '8) Ceria & Lucu', prompt: 'ceria dan lucu, ekspresif dan playful cocok untuk komedi' }
     ];
 
     const VO_EMOTION_LEVELS = [
-      { id: 'ringan', label: 'Ringan', prompt: 'sedikit terasa namun tetap natural' },
-      { id: 'sedang', label: 'Sedang', prompt: 'jelas terasa dan seimbang' },
-      { id: 'kuat', label: 'Kuat', prompt: 'sangat kuat dan ekspresif' }
+      { id: 'ringan', label: 'Ringan', prompt: 'sentuhan emosi halus dan natural' },
+      { id: 'sedang', label: 'Sedang', prompt: 'ekspresi emosi jelas dan pas' },
+      { id: 'kuat', label: 'Kuat', prompt: 'ekspresi emosi sangat kuat dan menonjol' }
     ];
 
     const VO_SPEEDS = [
-      { id: '0.8', label: 'Lambat 0,8x', rate: 0.8 },
-      { id: '1', label: 'Normal 1x', rate: 1.0 },
-      { id: '1.2', label: 'Cepat 1,2x', rate: 1.2 },
-      { id: '1.4', label: 'Sangat Cepat 1,4x', rate: 1.4 }
+      { value: '0.8', label: 'Lambat 0,8x' },
+      { value: '1', label: 'Normal 1x' },
+      { value: '1.2', label: 'Cepat 1,2x' },
+      { value: '1.4', label: 'Sangat Cepat 1,4x' }
     ];
 
     const CAPTION_STYLES = [
@@ -264,12 +190,61 @@ CREATE TABLE generated_contents (
       { id: '4:5', label: '4:5', desc: 'IG Feed Portrait', icon: 'layout-template' }
     ];
 
+    const DATABASE_SQL_SCHEMA = `-- SKEMA DATABASE SQL: SHOPEE AFFILIATE CONTENT STUDIO
+CREATE TABLE users (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE projects (
+    id VARCHAR(36) PRIMARY KEY,
+    user_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE,
+    product_name VARCHAR(200) NOT NULL,
+    product_price VARCHAR(50),
+    product_benefits TEXT,
+    target_audience VARCHAR(200),
+    promo_info TEXT,
+    storyboard_type VARCHAR(50) NOT NULL,
+    vo_style VARCHAR(50) NOT NULL,
+    vo_duration_sec INT NOT NULL,
+    caption_style VARCHAR(50) NOT NULL,
+    aspect_ratio VARCHAR(10) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE storyboard_scenes (
+    id VARCHAR(36) PRIMARY KEY,
+    project_id VARCHAR(36) REFERENCES projects(id) ON DELETE CASCADE,
+    scene_number INT NOT NULL,
+    visual_description TEXT,
+    image_prompt TEXT NOT NULL,
+    product_position VARCHAR(150),
+    camera_angle VARCHAR(150),
+    lighting VARCHAR(150),
+    background VARCHAR(150),
+    overlay_text VARCHAR(255),
+    duration_label VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE generated_contents (
+    id VARCHAR(36) PRIMARY KEY,
+    project_id VARCHAR(36) REFERENCES projects(id) ON DELETE CASCADE,
+    voice_over_script TEXT,
+    caption_whatsapp TEXT,
+    caption_facebook TEXT,
+    caption_instagram TEXT,
+    hashtags_json TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);`;
+
     // =========================================================
-    // 2. STATE APLIKASI
+    // 2. STATE APLIKASI (Semua API Key dibaca dari localStorage)
     // =========================================================
     const state = {
       activeMenu: 'beranda',
-      isMobileMenuOpen: false,
       productImage: null, // { dataUrl, base64, mimeType, name }
       productInfo: {
         name: '',
@@ -278,6 +253,8 @@ CREATE TABLE generated_contents (
         targetAudience: '',
         promo: ''
       },
+      priceNotReadableNote: '',
+      isScanningProduct: false,
       storyboardType: 'REVIEW PRODUK',
       voStyle: 'SPILL / REVIEW',
       voDuration: 30,
@@ -285,26 +262,27 @@ CREATE TABLE generated_contents (
       voEmotion: 'hangat-bersahabat',
       voEmotionLevel: 'sedang',
       voSpeed: '1',
-      isGeneratingVOAudio: false,
       voAudioUrl: null,
       voAudioBlob: null,
+      isGeneratingVOAudio: false,
       captionStyle: 'SOFT-SELLING',
       aspectRatio: '9:16',
-      customApiKey: localStorage.getItem('geminiApiKey') || '', // Baca otomatis dari localStorage, tidak ditanam di kode
-      elevenLabsApiKey: localStorage.getItem('elevenLabsApiKey') || '', // Baca otomatis dari localStorage, tidak ditanam di kode
+      customApiKey: localStorage.getItem('geminiApiKey') || '',
+      fishAudioApiKey: localStorage.getItem('fishAudioApiKey') || '',
+      sellerWhatsapp: localStorage.getItem('sellerWhatsapp') || '',
+      sellerEmail: localStorage.getItem('sellerEmail') || '',
       clonedVoicesSelf: JSON.parse(localStorage.getItem('clonedVoicesSelf') || '[]'),
       clonedVoicesOthers: JSON.parse(localStorage.getItem('clonedVoicesOthers') || '[]'),
       cloneSelfForm: { name: '', file: null, previewUrl: null, agreed: false },
       cloneOtherForm: { ownerName: '', permissionNote: '', file: null, previewUrl: null, agreed: false },
       isCloningSelf: false,
       isCloningOther: false,
+      gridStoryboardUrl: null,
+      isGeneratingGrid: false,
       imageProvider: 'gemini-3.1-flash-image',
-      apiStatus: 'ready', // 'ready' | 'demo' | 'error'
+      apiStatus: 'ready',
       lastError: '',
       isGeneratingAll: false,
-      isScanningProduct: false,
-      scanPriceNote: '',
-      scanError: '',
       generatingSceneIndex: null,
       results: {
         scenes: [],
@@ -315,7 +293,6 @@ CREATE TABLE generated_contents (
       },
       gallery: [],
       isEditingVO: false,
-      editedVO: '',
       editingPromptSceneIdx: null
     };
 
@@ -323,8 +300,7 @@ CREATE TABLE generated_contents (
     // 3. UTILITAS UMUM
     // =========================================================
     function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -332,203 +308,155 @@ CREATE TABLE generated_contents (
         .replace(/'/g, '&#39;');
     }
 
-    let toastTimer = null;
     function showToast(message, type = 'success') {
-      const el = document.getElementById('toast');
-      const iconEl = document.getElementById('toast-icon');
-      const msgEl = document.getElementById('toast-message');
-      el.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-sm font-medium text-white transition-all ${
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-enter flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-sm font-medium text-white ${
         type === 'error' ? 'bg-red-600' : 'bg-neutral-900 border border-orange-500/40'
       }`;
-      iconEl.innerHTML = type === 'error'
-        ? '<i data-lucide="alert-circle" class="w-4 h-4 text-red-200"></i>'
-        : '<i data-lucide="check" class="w-4 h-4 text-orange-400"></i>';
-      msgEl.textContent = message;
-      if (window.lucide) lucide.createIcons();
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-        el.classList.remove('flex');
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check'}" class="w-4 h-4 ${type === 'error' ? 'text-red-200' : 'text-orange-400'}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.remove();
       }, 3500);
     }
 
-    function copyText(text) {
-      if (!text) {
-        showToast('Tidak ada teks untuk disalin.', 'error');
-        return;
-      }
+    function copyText(text, label = 'Teks') {
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('Teks berhasil disalin ke clipboard!');
-        }).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} berhasil disalin!`));
       } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
         document.execCommand('copy');
-        showToast('Teks berhasil disalin ke clipboard!');
-      } catch (e) {
-        showToast('Gagal menyalin teks.', 'error');
+        document.body.removeChild(ta);
+        showToast(`${label} berhasil disalin!`);
       }
-      document.body.removeChild(ta);
     }
 
-    async function fetchWithRetry(url, options, maxRetries = 3) {
+    function normalizeHashtags(rawTags, productInfo) {
+      const toPascalTag = (str) => {
+        const cleaned = String(str || '')
+          .replace(/#/g, '')
+          .replace(/[^a-zA-Z0-9\s]/g, ' ')
+          .trim();
+        if (!cleaned) return '';
+        const joined = cleaned
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join('');
+        return joined ? `#${joined}` : '';
+      };
+
+      const seen = new Set();
+      const result = [];
+      const addTag = (t) => {
+        const formatted = toPascalTag(t);
+        if (!formatted) return;
+        const key = formatted.toLowerCase();
+        if (!seen.has(key) && result.length < 15) {
+          seen.add(key);
+          result.push(formatted);
+        }
+      };
+
+      (Array.isArray(rawTags) ? rawTags : []).forEach(addTag);
+
+      const fallbacks = [
+        productInfo && productInfo.name,
+        productInfo && productInfo.targetAudience,
+        'ShopeeAffiliate',
+        'RacunShopee',
+        'RekomendasiShopee',
+        'BelanjaOnline',
+        'SpillProduk',
+        'PromoShopee',
+        'DiskonShopee',
+        'ReviewJujur',
+        'WajibPunya',
+        'ShopeeFinds'
+      ];
+      fallbacks.forEach((fb) => {
+        if (result.length < 10) addTag(fb);
+      });
+
+      return result.slice(0, 15);
+    }
+
+    async function fetchWithRetry(url, options, maxRetries = 2) {
       let delay = 1000;
       for (let i = 0; i < maxRetries; i++) {
         try {
           const response = await fetch(url, options);
           if (response.ok) return response;
           if (response.status === 429 || response.status >= 500) {
-            await new Promise((res) => setTimeout(res, delay));
+            await new Promise((r) => setTimeout(r, delay));
             delay *= 2;
             continue;
           }
           return response;
         } catch (err) {
           if (i === maxRetries - 1) throw err;
-          await new Promise((res) => setTimeout(res, delay));
+          await new Promise((r) => setTimeout(r, delay));
           delay *= 2;
         }
       }
     }
 
-    function getRatioClass(ratio) {
-      switch (ratio) {
-        case '9:16': return 'aspect-[9/16] max-w-[240px]';
-        case '16:9': return 'aspect-video';
-        case '4:5': return 'aspect-[4/5] max-w-[280px]';
-        default: return 'aspect-square max-w-[300px]';
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
       }
+      return bytes.buffer;
     }
 
-    function updateApiStatusUI() {
-      const dot = document.getElementById('api-status-dot');
-      const text = document.getElementById('api-status-text');
-      const banner = document.getElementById('demo-banner');
-      if (state.apiStatus === 'ready') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-        text.textContent = state.customApiKey.trim() ? 'API Key Siap' : 'Siap (Isi API Key)';
-      } else if (state.apiStatus === 'demo') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        text.textContent = 'Mode DEMO';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-        text.textContent = 'API Error';
-      }
-      if (state.results.isDemo) {
-        banner.classList.remove('hidden');
-        banner.classList.add('flex');
-      } else {
-        banner.classList.add('hidden');
-        banner.classList.remove('flex');
-      }
-    }
+    function pcmToWavBlob(pcm16, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+      const view = new DataView(buffer);
 
-    // =========================================================
-    // 4. DATA DEMO (FALLBACK)
-    // =========================================================
-    function createDemoResult() {
-      const name = state.productInfo.name || 'Produk Pilihan Shopee';
-      const price = state.productInfo.price || 'Rp 79.000';
-      const benefits = state.productInfo.benefits || 'kualitas premium, awet, dan mudah digunakan';
-      const promo = state.productInfo.promo ? ` Lagi ada promo: ${state.productInfo.promo}!` : '';
-      const imgUrl = state.productImage ? state.productImage.dataUrl : null;
-
-      const scenes = [
-        {
-          sceneNumber: 1,
-          visualDescription: `Hook visual menampilkan ${name} dengan pencahayaan dramatis di meja minimalis.`,
-          imagePrompt: `Commercial product photography of ${name}, exact same shape, color, and logo as reference image, placed on sleek wooden table, dramatic warm lighting, soft bokeh background, photorealistic 8k.`,
-          productPosition: 'Tengah (Center Hero)',
-          cameraAngle: 'Eye-level Close-up',
-          lighting: 'Warm Softbox Rim Light',
-          background: 'Ruang kerja estetik blur',
-          overlayText: `Wajib punya! ${name}`,
-          duration: '3 detik',
-          imageUrl: imgUrl,
-          isDemo: true
-        },
-        {
-          sceneNumber: 2,
-          visualDescription: `Close-up detail tekstur, logo, dan material ${name} untuk membuktikan kualitasnya.`,
-          imagePrompt: `Macro detail shot of ${name}, keeping original branding and colors identical to reference, clean studio lighting, sharp focus on product texture, minimalist white aesthetic background.`,
-          productPosition: 'Rule of thirds (Kiri)',
-          cameraAngle: 'High Angle 45°',
-          lighting: 'Bright Natural Daylight',
-          background: 'Permukaan marmer putih',
-          overlayText: `${benefits.slice(0, 45)}`,
-          duration: '4 detik',
-          imageUrl: imgUrl,
-          isDemo: true
-        },
-        {
-          sceneNumber: 3,
-          visualDescription: `Tampilan produk ${name} siap dipakai dalam aktivitas sehari-hari target pembeli.`,
-          imagePrompt: `Lifestyle photography featuring ${name}, exact product appearance preserved from reference, bright cozy modern room, inviting atmosphere, professional Shopee commercial look.`,
-          productPosition: 'Tengah agak bawah',
-          cameraAngle: 'Medium Shot',
-          lighting: 'Soft Golden Hour',
-          background: 'Interior rumah modern',
-          overlayText: `Cuma ${price}! Cek keranjang`,
-          duration: '3 detik',
-          imageUrl: imgUrl,
-          isDemo: true
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
         }
-      ];
-
-      const voScript = `[HOOK 3 DETIK]
-Sumpah, nyesel banget baru tau ada ${name} yang sebagus ini!
-
-[ISI KONTEN]
-Buat kamu yang sering butuh solusi praktis, ${name} ini punya keunggulan ${benefits}. Harganya juga ramah banget di kantong, cuma ${price}.${promo} Desainnya pas, kualitasnya kerasa premium buat pemakaian harian.
-
-[HOOK ULANG 3 DETIK]
-Serius, jangan tunggu sampai stoknya habis baru nyari!
-
-[CTA]
-Langsung klik keranjang kuning atau cek link di bawah sekarang juga.
-
-[CLOSING CHECKOUT]
-Mumpung masih ready, checkout ${name} kamu hari ini ya!`;
-
-      const captions = {
-        whatsapp: `Halo semuanya! Lagi cari ${name}? Kebetulan aku lagi pakai ini dan puas banget karena ${benefits}. Harganya cuma ${price}.${promo} Kalau mau cek detail atau langsung checkout, klik tautan ini ya 👇 [Link Shopee Affiliate]`,
-        facebook: `Akhirnya nemu juga ${name} yang sesuai ekspektasi! Awalnya cuma coba-coba, eh ternyata ${benefits} bikin aktivitas jauh lebih gampang. Dengan harga ${price}${promo}, menurutku ini worth it banget buat dicoba. Ada yang sudah pakai juga? Cek detailnya di keranjang/link berikut ya!`,
-        instagram: `Spill produk andalan minggu ini: ${name} ✨\n\nKenapa wajib masuk wishlist?\n✅ ${benefits}\n✅ Harga bersahabat: ${price}${promo}\n\nStoknya sering cepat habis nih! Langsung klik link di bio / keranjang buat dapetin penawarannya sekarang 🛒`
       };
 
-      const baseTag = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 15) || 'produkpilihan';
-      const hashtags = [
-        `#${baseTag}`,
-        '#rekomendasishopee',
-        '#racunshopee',
-        '#shopeeaffiliate',
-        '#shopeefinds',
-        '#belanjashopee',
-        '#promoshopee',
-        '#diskonshopee',
-        '#reviewjujur',
-        '#spillproduk'
-      ];
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + pcm16.length * 2, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, 'data');
+      view.setUint32(40, pcm16.length * 2, true);
 
-      return { scenes, voScript, captions, hashtags, isDemo: true };
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
     }
 
     // =========================================================
-    // 5. UPLOAD, DOWNLOAD PNG/JPG & ZIP
+    // 4. UPLOAD, SCAN OTOMATIS, & DOWNLOAD
     // =========================================================
-    function processUploadedFile(file) {
+    function processProductFile(file) {
       if (!file) return;
       if (!['image/jpeg', 'image/jpg', 'image/png'].includes(file.type)) {
         showToast('Hanya file JPG, JPEG, atau PNG yang didukung.', 'error');
@@ -539,10 +467,89 @@ Mumpung masih ready, checkout ${name} kamu hari ini ya!`;
         const dataUrl = e.target.result;
         const base64 = dataUrl.split(',')[1];
         state.productImage = { dataUrl, base64, mimeType: file.type, name: file.name };
+        state.priceNotReadableNote = '';
         showToast('Foto produk berhasil diunggah!');
         render();
       };
       reader.readAsDataURL(file);
+    }
+
+    async function handleScanProduct() {
+      if (!state.productImage || !state.productImage.base64) {
+        showToast('Unggah foto produk terlebih dahulu.', 'error');
+        return;
+      }
+      const apiKey = state.customApiKey.trim();
+      if (!apiKey) {
+        showToast('Simpan Gemini API Key di menu Pengaturan API terlebih dahulu.', 'error');
+        return;
+      }
+
+      state.isScanningProduct = true;
+      state.lastError = '';
+      render();
+
+      const prompt = `Analisis foto produk ini dengan jujur dan akurat.
+Kembalikan JSON dengan field:
+- "name": nama produk yang terlihat jelas di gambar (Bahasa Indonesia).
+- "targetAudience": perkiraan target pembeli yang relevan dengan jenis produk.
+- "benefits": keunggulan produk yang benar-benar terlihat secara visual di gambar (dipisah koma). Jangan mengarang diskon atau klaim yang tidak tampak.
+- "price": HANYA isi jika ada angka harga yang benar-benar tertulis/terbaca di dalam gambar. Jika tidak ada harga tertulis di gambar, kembalikan string kosong "".`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const response = await fetchWithRetry(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: state.productImage.mimeType, data: state.productImage.base64 } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  name: { type: 'STRING' },
+                  targetAudience: { type: 'STRING' },
+                  benefits: { type: 'STRING' },
+                  price: { type: 'STRING' }
+                }
+              }
+            }
+          })
+        });
+        if (!response || !response.ok) {
+          throw new Error(`HTTP ${response ? response.status : 'Error'} saat scan gambar.`);
+        }
+        const data = await response.json();
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!text) throw new Error('Respons scan kosong dari Gemini.');
+        const parsed = JSON.parse(text);
+
+        state.productInfo.name = parsed.name || state.productInfo.name;
+        state.productInfo.targetAudience = parsed.targetAudience || state.productInfo.targetAudience;
+        state.productInfo.benefits = parsed.benefits || state.productInfo.benefits;
+
+        if (parsed.price && parsed.price.trim()) {
+          state.productInfo.price = parsed.price.trim();
+          state.priceNotReadableNote = '';
+        } else {
+          state.productInfo.price = '';
+          state.priceNotReadableNote = 'Harga tidak terbaca, isi manual';
+        }
+        showToast('Scan gambar selesai! Kolom telah diisi otomatis.');
+      } catch (err) {
+        state.lastError = err.message;
+        showToast(`Gagal scan gambar: ${err.message}`, 'error');
+      } finally {
+        state.isScanningProduct = false;
+        render();
+      }
     }
 
     async function downloadImageAsFormat(imageUrl, filename, format = 'png') {
@@ -571,36 +578,35 @@ Mumpung masih ready, checkout ${name} kamu hari ini ya!`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast(`Gambar berhasil diunduh sebagai ${format.toUpperCase()}!`);
+        showToast(`Berhasil diunduh sebagai ${format.toUpperCase()}!`);
       } catch (err) {
-        showToast('Gagal mengonversi gambar. Pastikan gambar tersedia.', 'error');
+        showToast('Gagal mengonversi gambar untuk diunduh.', 'error');
       }
     }
 
     async function downloadAllAsZip() {
       if (!window.JSZip) {
-        showToast('Modul ZIP sedang dimuat, coba beberapa detik lagi.', 'error');
+        showToast('Modul ZIP sedang dimuat, coba sebentar lagi.', 'error');
         return;
       }
-      const validScenes = state.results.scenes.filter((s) => s.imageUrl);
-      if (validScenes.length === 0) {
+      const valid = state.results.scenes.filter((s) => s.imageUrl);
+      if (valid.length === 0) {
         showToast('Belum ada gambar storyboard untuk diunduh.', 'error');
         return;
       }
       try {
         const zip = new window.JSZip();
-        validScenes.forEach((scene) => {
+        valid.forEach((scene) => {
           const base64Data = scene.imageUrl.split(',')[1];
           if (base64Data) {
             zip.file(`scene-${scene.sceneNumber}.png`, base64Data, { base64: true });
           }
         });
-        const content = await zip.generateAsync({ type: 'blob' });
-        const url = URL.createObjectURL(content);
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        const slug = (state.productInfo.name || 'shopee').toLowerCase().replace(/\s+/g, '-');
-        a.download = `storyboard-${slug}.zip`;
+        a.download = `storyboard-${(state.productInfo.name || 'shopee').toLowerCase().replace(/\s+/g, '-')}.zip`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -612,298 +618,110 @@ Mumpung masih ready, checkout ${name} kamu hari ini ya!`;
     }
 
     // =========================================================
-    // 6. INTEGRASI GEMINI API (TEXT + VISION + IMAGE)
+    // 5. GENERATE KONTEN, DEMO, & STORYBOARD 4 PANEL
     // =========================================================
-    function base64ToArrayBuffer(base64) {
-      const binaryString = window.atob(base64);
-      const len = binaryString.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-      return bytes.buffer;
-    }
+    function createDemoResult() {
+      const name = state.productInfo.name || 'Produk Pilihan Shopee';
+      const price = state.productInfo.price || 'Harga cek keranjang';
+      const benefits = state.productInfo.benefits || 'kualitas bagus, praktis, dan nyaman digunakan';
+      const promo = state.productInfo.promo ? ` Lagi ada promo: ${state.productInfo.promo}!` : '';
+      const imgUrl = state.productImage ? state.productImage.dataUrl : null;
 
-    function pcmToWavBlob(pcm16, sampleRate = 24000) {
-      const buffer = new ArrayBuffer(44 + pcm16.length * 2);
-      const view = new DataView(buffer);
-      const writeString = (offset, string) => {
-        for (let i = 0; i < string.length; i++) {
-          view.setUint8(offset + i, string.charCodeAt(i));
+      const scenes = [
+        {
+          sceneNumber: 1,
+          visualDescription: `Hook visual menampilkan ${name} dengan pencahayaan menarik.`,
+          imagePrompt: `Commercial product photography of ${name}, exact same shape, color, and logo as reference photo, dramatic warm lighting, soft bokeh background.`,
+          productPosition: 'Tengah (Center Hero)',
+          cameraAngle: 'Eye-level Close-up',
+          lighting: 'Warm Softbox Rim Light',
+          background: 'Ruang estetik blur',
+          overlayText: `Wajib punya! ${name}`,
+          duration: '3 detik',
+          imageUrl: imgUrl,
+          isDemo: true
+        },
+        {
+          sceneNumber: 2,
+          visualDescription: `Close-up detail tekstur dan material ${name}.`,
+          imagePrompt: `Macro detail shot of ${name}, keeping original branding and colors identical to reference, sharp focus on texture.`,
+          productPosition: 'Rule of thirds (Kiri)',
+          cameraAngle: 'High Angle 45°',
+          lighting: 'Bright Natural Daylight',
+          background: 'Permukaan marmer putih',
+          overlayText: benefits.slice(0, 45),
+          duration: '4 detik',
+          imageUrl: imgUrl,
+          isDemo: true
+        },
+        {
+          sceneNumber: 3,
+          visualDescription: `Tampilan ${name} siap dipakai dalam aktivitas sehari-hari.`,
+          imagePrompt: `Lifestyle photography featuring ${name}, exact product appearance preserved from reference, bright modern room.`,
+          productPosition: 'Tengah agak bawah',
+          cameraAngle: 'Medium Shot',
+          lighting: 'Soft Golden Hour',
+          background: 'Interior modern',
+          overlayText: `${price} • Cek keranjang`,
+          duration: '3 detik',
+          imageUrl: imgUrl,
+          isDemo: true
         }
-      };
-      writeString(0, 'RIFF');
-      view.setUint32(4, 36 + pcm16.length * 2, true);
-      writeString(8, 'WAVE');
-      writeString(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
-      view.setUint16(22, 1, true); // Mono
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeString(36, 'data');
-      view.setUint32(40, pcm16.length * 2, true);
-      let offset = 44;
-      for (let i = 0; i < pcm16.length; i++, offset += 2) {
-        view.setInt16(offset, pcm16[i], true);
-      }
-      return new Blob([buffer], { type: 'audio/wav' });
-    }
+      ];
 
-    async function generateVoiceOverAudio() {
-      const script = (state.results.voScript || '').trim();
-      if (!script) {
-        showToast('Belum ada naskah Voice Over. Buat atau ketik naskah terlebih dahulu.', 'error');
-        return;
-      }
-      const apiKey = state.customApiKey.trim();
-      if (!apiKey) {
-        showToast('Silakan isi dan simpan Gemini API Key di menu Pengaturan API terlebih dahulu.', 'error');
-        return;
-      }
+      const voScript = `[HOOK 3 DETIK]\nSumpah, baru tau ada ${name} yang sebagus ini!\n\n[ISI KONTEN]\nBuat kamu yang cari solusi praktis, ${name} ini punya keunggulan ${benefits}.${promo} Harganya juga ramah di kantong, ${price}.\n\n[HOOK ULANG 3 DETIK]\nSerius, jangan tunggu sampai stoknya habis baru nyari!\n\n[CTA]\nLangsung klik keranjang kuning atau cek link di bawah sekarang juga.\n\n[CLOSING CHECKOUT]\nMumpung masih ready, checkout ${name} kamu hari ini ya!`;
 
-      const selectedVoice = VOICE_TYPES.find((v) => v.id === state.voVoiceType) || VOICE_TYPES[3];
-      const selectedEmotion = VO_EMOTIONS.find((e) => e.id === state.voEmotion) || VO_EMOTIONS[0];
-      const selectedLevel = VO_EMOTION_LEVELS.find((l) => l.id === state.voEmotionLevel) || VO_EMOTION_LEVELS[1];
-
-      // Cek apakah menggunakan Suara Cloning (ElevenLabs)
-      const isCloneVoice = state.voVoiceType.startsWith('clone:');
-      if (isCloneVoice) {
-        const elevenKey = state.elevenLabsApiKey.trim();
-        if (!elevenKey) {
-          showToast('Silakan isi dan simpan ElevenLabs API Key di menu Pengaturan API terlebih dahulu.', 'error');
-          return;
-        }
-        const voiceId = state.voVoiceType.replace('clone:', '');
-        const allClones = [...state.clonedVoicesSelf, ...state.clonedVoicesOthers];
-        const cloneObj = allClones.find((c) => c.voiceId === voiceId);
-        const voiceLabel = cloneObj ? cloneObj.name : 'Suara Cloning';
-
-        // Sesuaikan parameter ElevenLabs dari Nuansa & Tingkat Emosi
-        let stability = 0.5;
-        let style = 0.35;
-        if (state.voEmotion === 'serius-berwibawa' || state.voEmotion === 'tenang-menenangkan') stability = 0.72;
-        if (state.voEmotion === 'antusias-energi' || state.voEmotion === 'ceria-lucu') style = 0.65;
-        if (state.voEmotionLevel === 'ringan') style = Math.max(0.1, style - 0.2);
-        if (state.voEmotionLevel === 'kuat') style = Math.min(1.0, style + 0.25);
-
-        state.isGeneratingVOAudio = true;
-        state.lastError = '';
-        render();
-
-        try {
-          const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
-            method: 'POST',
-            headers: {
-              'xi-api-key': elevenKey,
-              'Content-Type': 'application/json',
-              'Accept': 'audio/mpeg'
-            },
-            body: JSON.stringify({
-              text: script,
-              model_id: 'eleven_multilingual_v2',
-              voice_settings: {
-                stability,
-                similarity_boost: 0.78,
-                style,
-                use_speaker_boost: true
-              }
-            })
-          });
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status} dari ElevenLabs TTS.`);
-          }
-          const mp3Blob = await response.blob();
-          if (state.voAudioUrl) URL.revokeObjectURL(state.voAudioUrl);
-          state.voAudioBlob = mp3Blob;
-          state.voAudioUrl = URL.createObjectURL(mp3Blob);
-          showToast(`Audio Voice Over (${voiceLabel}) berhasil dibuat via ElevenLabs!`);
-        } catch (err) {
-          state.lastError = err.message;
-          showToast(`Gagal membuat audio ElevenLabs: ${err.message}`, 'error');
-        } finally {
-          state.isGeneratingVOAudio = false;
-          render();
-        }
-        return;
-      }
-
-      const combinedStylePrompt = `${selectedVoice.stylePrompt} Gunakan nuansa emosi ${selectedEmotion.prompt} dengan tingkat intensitas ${selectedLevel.label.toLowerCase()} (${selectedLevel.prompt}).`;
-      state.isGeneratingVOAudio = true;
-      state.lastError = '';
-      render();
-
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const payload = {
-        contents: [{
-          parts: [{
-            text: `${combinedStylePrompt}\n\nNaskah:\n${script}`
-          }]
-        }],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: selectedVoice.voiceName }
-            }
-          }
-        }
+      const captions = {
+        whatsapp: `Halo semuanya! Lagi cari ${name}? Kebetulan ini punya keunggulan ${benefits} (${price}).${promo} Cek detail di sini ya: [Link Shopee Affiliate]`,
+        facebook: `Akhirnya nemu juga ${name} yang pas banget! Keunggulannya: ${benefits}. Info harga: ${price}${promo}. Cek detailnya di tautan berikut ya!`,
+        instagram: `Spill produk andalan: ${name}\n\nKeunggulan:\n- ${benefits}\n- ${price}${promo}\n\nKlik link di bio atau keranjang kuning sekarang!`
       };
 
-      try {
-        const response = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!response || !response.ok) {
-          throw new Error(`HTTP ${response ? response.status : 'Error'} saat memanggil Gemini TTS.`);
-        }
-        const result = await response.json();
-        const part = result?.candidates?.[0]?.content?.parts?.[0];
-        const audioData = part?.inlineData?.data;
-        const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
-        if (!audioData) {
-          throw new Error('Respons Gemini TTS tidak berisi data audio.');
-        }
+      const hashtags = normalizeHashtags([
+        state.productInfo.name,
+        state.productInfo.targetAudience,
+        'ShopeeAffiliate',
+        'RacunShopee',
+        'RekomendasiShopee',
+        'BelanjaOnline',
+        'PromoShopee',
+        'DiskonShopee',
+        'ReviewJujur',
+        'SpillProduk',
+        'WajibPunya',
+        'ShopeeFinds'
+      ], state.productInfo);
 
-        const rateMatch = mimeType.match(/rate=(\d+)/);
-        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-        const pcmBuffer = base64ToArrayBuffer(audioData);
-        const pcm16 = new Int16Array(pcmBuffer);
-        const wavBlob = pcmToWavBlob(pcm16, sampleRate);
-
-        if (state.voAudioUrl) URL.revokeObjectURL(state.voAudioUrl);
-        state.voAudioBlob = wavBlob;
-        state.voAudioUrl = URL.createObjectURL(wavBlob);
-        state.apiStatus = 'ready';
-        showToast(`Audio Voice Over (${selectedVoice.label}) berhasil dibuat!`);
-      } catch (err) {
-        state.lastError = err.message;
-        showToast(`Gagal membuat audio TTS: ${err.message}`, 'error');
-      } finally {
-        state.isGeneratingVOAudio = false;
-        render();
-      }
+      return { scenes, voScript, captions, hashtags, isDemo: true };
     }
 
-    async function scanProductImage() {
-      if (!state.productImage || !state.productImage.base64) {
-        showToast('Silakan unggah foto produk terlebih dahulu.', 'error');
-        return;
-      }
-      const apiKey = state.customApiKey.trim();
-      if (!apiKey) {
-        showToast('Silakan isi dan simpan Gemini API Key di menu Pengaturan API terlebih dahulu.', 'error');
-        return;
-      }
-
-      state.isScanningProduct = true;
-      state.scanError = '';
-      state.scanPriceNote = '';
-      render();
-
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const systemPrompt = `Anda adalah asisten analis produk e-commerce Indonesia yang sangat jujur dan teliti.
-Tugas: Analisis foto produk yang diunggah dan kembalikan JSON valid berisi informasi yang BENAR-BENAR terlihat pada gambar.
-ATURAN KETAT:
-1. "name": Nama/jenis produk beserta merek atau varian jika terlihat jelas pada foto/kemasan.
-2. "price": Harga produk HANYA jika angka harga benar-benar tertulis dan terbaca jelas di dalam gambar. Jika tidak ada harga tertulis atau tidak terbaca jelas, WAJIB isi string kosong "". DILARANG mengarang harga atau diskon.
-3. "targetAudience": Target pembeli yang wajar dan relevan berdasarkan jenis produk yang terlihat.
-4. "benefits": Keunggulan/fitur produk yang benar-benar terlihat dari bentuk fisik, fungsi jelas, atau tulisan di kemasan. DILARANG mengarang klaim, manfaat medis, atau promo yang tidak terlihat di gambar.
-5. Gunakan bahasa Indonesia yang singkat, jelas, dan rapi.`;
-
-      const payload = {
-        contents: [{
-          role: 'user',
-          parts: [
-            { text: 'Analisis foto produk ini dan isi data JSON sesuai aturan ketat.' },
-            {
-              inlineData: {
-                mimeType: state.productImage.mimeType,
-                data: state.productImage.base64
-              }
-            }
-          ]
-        }],
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              name: { type: 'STRING' },
-              price: { type: 'STRING' },
-              targetAudience: { type: 'STRING' },
-              benefits: { type: 'STRING' }
-            }
-          }
-        }
-      };
-
-      try {
-        const response = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!response || !response.ok) {
-          throw new Error(`HTTP ${response ? response.status : 'Error'} saat menganalisis gambar dengan Gemini.`);
-        }
-        const data = await response.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Respons analisis dari Gemini kosong.');
-
-        const parsed = JSON.parse(rawText);
-        if (parsed.name) state.productInfo.name = parsed.name.trim();
-        if (parsed.targetAudience) state.productInfo.targetAudience = parsed.targetAudience.trim();
-        if (parsed.benefits) state.productInfo.benefits = parsed.benefits.trim();
-
-        const detectedPrice = (parsed.price || '').trim();
-        if (detectedPrice) {
-          state.productInfo.price = detectedPrice;
-          state.scanPriceNote = '';
-        } else {
-          state.productInfo.price = '';
-          state.scanPriceNote = 'Harga tidak terbaca, isi manual';
-        }
-
-        state.apiStatus = 'ready';
-        showToast('Scan foto selesai! Silakan periksa atau edit kolom hasil scan.');
-      } catch (err) {
-        state.scanError = err.message || 'Gagal menganalisis foto produk.';
-        state.lastError = state.scanError;
-        showToast(`Scan gagal: ${state.scanError}`, 'error');
-      } finally {
-        state.isScanningProduct = false;
-        render();
-      }
-    }
-
-    async function generateAllContent() {
+    async function handleGenerateAll() {
       if (!state.productInfo.name.trim()) {
         showToast('Mohon isi Nama Produk terlebih dahulu.', 'error');
         return;
       }
-
       state.isGeneratingAll = true;
       state.lastError = '';
       render();
 
       const apiKey = state.customApiKey.trim();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      if (!apiKey) {
+        state.apiStatus = 'demo';
+        state.results = createDemoResult();
+        state.isGeneratingAll = false;
+        state.activeMenu = 'storyboard';
+        showToast('API Key Gemini belum diisi. Menampilkan hasil mode DEMO.', 'error');
+        render();
+        return;
+      }
 
-      const systemPrompt = `Anda adalah Senior Creative Director & Copywriter Shopee Affiliate Indonesia.
-Tugas: Hasilkan paket konten promosi lengkap dalam format JSON yang valid berdasarkan foto produk (jika ada) dan informasi produk.
-ATURAN KETAT:
-1. Pertahankan identitas produk (bentuk, warna, logo, kemasan) sesuai foto asli.
-2. Buat 3 sampai 4 scene storyboard sesuai variasi "${state.storyboardType}".
-3. Voice over harus natural, santai, bahasa Indonesia sehari-hari, menyesuaikan durasi ${state.voDuration} detik dengan gaya "${state.voStyle}", dan memiliki urutan wajib: [HOOK 3 DETIK], [ISI KONTEN], [HOOK ULANG 3 DETIK], [CTA], [CLOSING CHECKOUT].
-4. Caption WhatsApp, Facebook, Instagram sesuai gaya "${state.captionStyle}".
-5. Tepat 10 hashtag relevan (tanpa duplikat, jangan klaim menjamin viral).
-6. Jangan membuat klaim berlebihan yang tidak ada di informasi produk.`;
+      const systemPrompt = `Anda adalah Senior Copywriter Shopee Affiliate Indonesia.
+Hasilkan JSON valid berisi:
+- "scenes": 3 sampai 4 scene storyboard variasi "${state.storyboardType}".
+- "voScript": naskah voice over natural durasi ${state.voDuration} detik gaya "${state.voStyle}" dengan urutan [HOOK 3 DETIK], [ISI KONTEN], [HOOK ULANG 3 DETIK], [CTA], [CLOSING CHECKOUT].
+- "captions": objek whatsapp, facebook, instagram gaya "${state.captionStyle}".
+- "hashtags": 10 sampai 15 hashtag relevan dengan format PascalCase diawali # tanpa spasi di dalam hashtag (contoh: #JasHujanAntiAir).
+Jangan mengarang harga atau diskon yang tidak diberikan.`;
 
       const userPrompt = `Produk: ${state.productInfo.name}
 Harga: ${state.productInfo.price || 'Lihat di keranjang'}
@@ -914,71 +732,57 @@ Rasio Gambar: ${state.aspectRatio}`;
 
       const parts = [{ text: userPrompt }];
       if (state.productImage && state.productImage.base64) {
-        parts.push({
-          inlineData: {
-            mimeType: state.productImage.mimeType,
-            data: state.productImage.base64
-          }
-        });
+        parts.push({ inlineData: { mimeType: state.productImage.mimeType, data: state.productImage.base64 } });
       }
 
-      const payload = {
-        contents: [{ role: 'user', parts }],
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              scenes: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    sceneNumber: { type: 'INTEGER' },
-                    visualDescription: { type: 'STRING' },
-                    imagePrompt: { type: 'STRING' },
-                    productPosition: { type: 'STRING' },
-                    cameraAngle: { type: 'STRING' },
-                    lighting: { type: 'STRING' },
-                    background: { type: 'STRING' },
-                    overlayText: { type: 'STRING' },
-                    duration: { type: 'STRING' }
-                  }
-                }
-              },
-              voScript: { type: 'STRING' },
-              captions: {
-                type: 'OBJECT',
-                properties: {
-                  whatsapp: { type: 'STRING' },
-                  facebook: { type: 'STRING' },
-                  instagram: { type: 'STRING' }
-                }
-              },
-              hashtags: {
-                type: 'ARRAY',
-                items: { type: 'STRING' }
-              }
-            }
-          }
-        }
-      };
-
       try {
-        if (!apiKey) {
-          throw new Error('Gemini API Key belum diisi di Pengaturan API.');
-        }
-        const response = await fetchWithRetry(apiUrl, {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const response = await fetchWithRetry(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  scenes: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        sceneNumber: { type: 'INTEGER' },
+                        visualDescription: { type: 'STRING' },
+                        imagePrompt: { type: 'STRING' },
+                        productPosition: { type: 'STRING' },
+                        cameraAngle: { type: 'STRING' },
+                        lighting: { type: 'STRING' },
+                        background: { type: 'STRING' },
+                        overlayText: { type: 'STRING' },
+                        duration: { type: 'STRING' }
+                      }
+                    }
+                  },
+                  voScript: { type: 'STRING' },
+                  captions: {
+                    type: 'OBJECT',
+                    properties: {
+                      whatsapp: { type: 'STRING' },
+                      facebook: { type: 'STRING' },
+                      instagram: { type: 'STRING' }
+                    }
+                  },
+                  hashtags: { type: 'ARRAY', items: { type: 'STRING' } }
+                }
+              }
+            }
+          })
         });
-        if (!response || !response.ok) {
-          throw new Error(`HTTP ${response ? response.status : 'Error'} saat menghubungi Gemini API.`);
-        }
+        if (!response || !response.ok) throw new Error(`HTTP ${response ? response.status : 'Error'} dari Gemini API.`);
         const data = await response.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
         if (!rawText) throw new Error('Respons AI kosong.');
 
         const parsed = JSON.parse(rawText);
@@ -993,18 +797,18 @@ Rasio Gambar: ${state.aspectRatio}`;
           scenes: formattedScenes,
           voScript: parsed.voScript || '',
           captions: parsed.captions || { whatsapp: '', facebook: '', instagram: '' },
-          hashtags: (parsed.hashtags || []).slice(0, 10),
+          hashtags: normalizeHashtags(parsed.hashtags, state.productInfo),
           isDemo: false
         };
         state.apiStatus = 'ready';
         state.activeMenu = 'storyboard';
-        showToast('Konten AI berhasil dibuat! Anda dapat generate gambar per scene.');
+        showToast('Konten AI berhasil dibuat!');
       } catch (err) {
         state.lastError = err.message;
         state.apiStatus = 'demo';
         state.results = createDemoResult();
         state.activeMenu = 'storyboard';
-        showToast('API tidak tersedia / belum diisi. Menampilkan hasil mode DEMO.', 'error');
+        showToast(`API gagal (${err.message}). Menampilkan mode DEMO.`, 'error');
       } finally {
         state.isGeneratingAll = false;
         render();
@@ -1014,34 +818,26 @@ Rasio Gambar: ${state.aspectRatio}`;
     async function generateSceneImage(sceneIndex, overridePrompt = null) {
       const scene = state.results.scenes[sceneIndex];
       if (!scene) return;
+      const apiKey = state.customApiKey.trim();
+      if (!apiKey) {
+        showToast('Isi & simpan Gemini API Key di Pengaturan API terlebih dahulu.', 'error');
+        return;
+      }
+
       state.generatingSceneIndex = sceneIndex;
-      state.lastError = '';
       render();
 
-      const apiKey = state.customApiKey.trim();
-      const model = state.imageProvider || 'gemini-3.1-flash-image';
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
       const promptText = overridePrompt || scene.imagePrompt;
-      const parts = [
-        {
-          text: `${promptText}. IMPORTANT: Strictly keep the exact product shape, color, logo, text, packaging, and proportions identical to the uploaded reference photo. Ratio: ${state.aspectRatio}. Professional realistic Shopee commercial photography.`
-        }
-      ];
+      const parts = [{
+        text: `${promptText}. Strictly keep the exact product shape, color, logo, text, and packaging identical to the uploaded reference photo. Aspect ratio: ${state.aspectRatio}.`
+      }];
       if (state.productImage && state.productImage.base64) {
-        parts.push({
-          inlineData: {
-            mimeType: state.productImage.mimeType,
-            data: state.productImage.base64
-          }
-        });
+        parts.push({ inlineData: { mimeType: state.productImage.mimeType, data: state.productImage.base64 } });
       }
 
       try {
-        if (!apiKey) {
-          throw new Error('Gemini API Key belum diisi di Pengaturan API.');
-        }
-        const response = await fetchWithRetry(apiUrl, {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.imageProvider}:generateContent?key=${apiKey}`;
+        const response = await fetchWithRetry(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1052,151 +848,520 @@ Rasio Gambar: ${state.aspectRatio}`;
             }
           })
         });
-        if (!response || !response.ok) {
-          throw new Error(`HTTP ${response ? response.status : 'Error'} saat memanggil API gambar.`);
-        }
+        if (!response || !response.ok) throw new Error(`HTTP ${response ? response.status : 'Error'} saat generate gambar.`);
         const data = await response.json();
-        const imgPart = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
-        if (!imgPart) throw new Error('API tidak mengembalikan data gambar.');
+        const imgPart = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+          ? data.candidates[0].content.parts.find((p) => p.inlineData)
+          : null;
+        if (!imgPart) throw new Error('API tidak mengembalikan gambar.');
 
         const imageUrl = `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}`;
         scene.imagePrompt = promptText;
         scene.imageUrl = imageUrl;
         scene.isDemo = false;
-        state.results.isDemo = false;
 
         state.gallery.unshift({
           id: `${Date.now()}-${sceneIndex}`,
           title: `${state.productInfo.name || 'Produk'} - Scene ${scene.sceneNumber}`,
           imageUrl,
-          ratio: state.aspectRatio,
-          createdAt: new Date().toLocaleTimeString('id-ID')
+          ratio: state.aspectRatio
         });
-        state.apiStatus = 'ready';
         showToast(`Gambar Scene ${scene.sceneNumber} berhasil dibuat AI!`);
       } catch (err) {
         state.lastError = err.message;
-        state.apiStatus = 'demo';
-        scene.imagePrompt = promptText;
-        scene.imageUrl = (state.productImage && state.productImage.dataUrl) || scene.imageUrl;
-        scene.isDemo = true;
-        showToast(`API gambar gagal (${err.message}). Menampilkan pratinjau DEMO.`, 'error');
+        showToast(`Gagal generate gambar: ${err.message}`, 'error');
       } finally {
         state.generatingSceneIndex = null;
         render();
       }
     }
 
+    async function generate4PanelGridStoryboard() {
+      if (!state.productInfo.name.trim()) {
+        showToast('Mohon isi Nama Produk di Beranda terlebih dahulu.', 'error');
+        return;
+      }
+      state.isGeneratingGrid = true;
+      render();
+
+      try {
+        const canvas = document.createElement('canvas');
+        const W = 1080;
+        const H = 1920;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        let img = null;
+        if (state.productImage && state.productImage.dataUrl) {
+          img = new Image();
+          img.crossOrigin = 'anonymous';
+          await new Promise((resolve) => {
+            img.onload = resolve;
+            img.onerror = resolve;
+            img.src = state.productImage.dataUrl;
+          });
+        }
+
+        const pw = W / 2;
+        const ph = H / 2;
+        const name = state.productInfo.name.trim();
+        const target = state.productInfo.targetAudience.trim() || 'Pilihan Tepat';
+        const benefits = state.productInfo.benefits
+          ? state.productInfo.benefits.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).slice(0, 4)
+          : [];
+
+        const drawProductCover = (x, y, w, h, zoom = 1) => {
+          if (!img || !img.naturalWidth) {
+            ctx.fillStyle = '#f3f4f6';
+            ctx.fillRect(x, y, w, h);
+            return;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, w, h);
+          ctx.clip();
+          const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
+          const dw = img.naturalWidth * scale;
+          const dh = img.naturalHeight * scale;
+          ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+          ctx.restore();
+        };
+
+        const drawBadge = (x, y, num) => {
+          ctx.beginPath();
+          ctx.arc(x + 48, y + 48, 30, 0, Math.PI * 2);
+          ctx.fillStyle = '#f97316';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 32px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(num), x + 48, y + 49);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+        };
+
+        const drawHeader = (x, y, line1, line2) => {
+          ctx.fillStyle = 'rgba(0,0,0,0.74)';
+          ctx.fillRect(x, y + 90, pw, 128);
+          ctx.font = '900 34px Inter, sans-serif';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(line1, x + 24, y + 142);
+          ctx.fillStyle = '#fb923c';
+          ctx.fillText(line2, x + 24, y + 190);
+        };
+
+        // Panel 1: Pembuka / Masalah
+        drawProductCover(0, 0, pw, ph, 1.0);
+        drawBadge(0, 0, 1);
+        drawHeader(0, 0, 'BUTUH SOLUSI?', name.slice(0, 22).toUpperCase());
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fillRect(0, ph - 90, pw, 90);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillText(`Cocok untuk: ${target.slice(0, 28)}`, 24, ph - 38);
+
+        // Panel 2: Keunggulan Utama (Close-up)
+        drawProductCover(pw, 0, pw, ph, 1.35);
+        drawBadge(pw, 0, 2);
+        drawHeader(pw, 0, 'KEUNGGULAN', 'UTAMA PRODUK');
+        if (benefits[0]) {
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(pw + 24, ph - 120, pw - 48, 72);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 22px Inter, sans-serif';
+          ctx.fillText(`• ${benefits[0].slice(0, 28)}`, pw + 40, ph - 76);
+        }
+
+        // Panel 3: Manfaat & Ketahanan
+        drawProductCover(0, ph, pw, ph, 1.12);
+        drawBadge(0, ph, 3);
+        drawHeader(0, ph, 'MANFAAT &', 'KEUNGGULAN');
+        ctx.fillStyle = 'rgba(17,17,17,0.88)';
+        ctx.fillRect(0, H - 220, pw, 220);
+        benefits.forEach((b, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const bx = 24 + col * (pw / 2 - 12);
+          const by = H - 175 + row * 85;
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(bx, by, 14, 14);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 20px Inter, sans-serif';
+          ctx.fillText(b.slice(0, 18), bx + 22, by + 13);
+        });
+
+        // Panel 4: Penutup, Centang, CTA & Kontak Opsional
+        drawProductCover(pw, ph, pw, ph, 0.98);
+        ctx.fillStyle = 'rgba(0,0,0,0.62)';
+        ctx.fillRect(pw, ph, pw, ph);
+        drawBadge(pw, ph, 4);
+        drawHeader(pw, ph, 'PESAN', 'SEKARANG!');
+
+        let cy = ph + 280;
+        benefits.forEach((b) => {
+          ctx.fillStyle = '#22c55e';
+          ctx.font = '900 24px Inter, sans-serif';
+          ctx.fillText('✓', pw + 28, cy);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 22px Inter, sans-serif';
+          ctx.fillText(b.slice(0, 26), pw + 60, cy);
+          cy += 48;
+        });
+
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(pw + 30, H - 210, pw - 60, 74);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 30px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PESAN SEKARANG!', pw + pw / 2, H - 162);
+        ctx.textAlign = 'left';
+
+        const wa = state.sellerWhatsapp.trim();
+        const em = state.sellerEmail.trim();
+        let ky = H - 102;
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillStyle = '#fde68a';
+        if (wa) {
+          ctx.fillText(`WA: ${wa}`, pw + 34, ky);
+          ky += 28;
+        }
+        if (em) {
+          ctx.fillText(`Email: ${em}`, pw + 34, ky);
+        }
+
+        // Garis pembatas 2x2
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(pw, 0);
+        ctx.lineTo(pw, H);
+        ctx.moveTo(0, ph);
+        ctx.lineTo(W, ph);
+        ctx.stroke();
+
+        state.gridStoryboardUrl = canvas.toDataURL('image/png');
+        showToast('Storyboard 4 Panel (9:16) berhasil dibuat!');
+      } catch (err) {
+        showToast(`Gagal membuat storyboard: ${err.message}`, 'error');
+      } finally {
+        state.isGeneratingGrid = false;
+        render();
+      }
+    }
+
     // =========================================================
-    // 7. RENDER NAVIGASI & HALAMAN
+    // 6. VOICE OVER (GEMINI TTS & FISH AUDIO) & CLONING
     // =========================================================
+    async function handleGenerateVOAudio() {
+      const script = (state.results.voScript || '').trim();
+      if (!script) {
+        showToast('Belum ada naskah Voice Over untuk dibuatkan audio.', 'error');
+        return;
+      }
+
+      const selectedEmotion = VO_EMOTIONS.find((e) => e.id === state.voEmotion) || VO_EMOTIONS[0];
+      const selectedLevel = VO_EMOTION_LEVELS.find((l) => l.id === state.voEmotionLevel) || VO_EMOTION_LEVELS[1];
+
+      // Jika menggunakan suara cloning Fish Audio
+      if (state.voVoiceType.startsWith('clone:')) {
+        const fishKey = state.fishAudioApiKey.trim();
+        if (!fishKey) {
+          showToast('Silakan isi dan simpan Fish Audio API Key di Pengaturan API terlebih dahulu.', 'error');
+          return;
+        }
+        const voiceId = state.voVoiceType.replace('clone:', '');
+        const allClones = [...state.clonedVoicesSelf, ...state.clonedVoicesOthers];
+        const cloneObj = allClones.find((c) => c.voiceId === voiceId);
+        const voiceLabel = cloneObj ? cloneObj.name : 'Suara Cloning';
+
+        state.isGeneratingVOAudio = true;
+        state.lastError = '';
+        render();
+
+        try {
+          const response = await fetch('https://api.fish.audio/v1/tts', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${fishKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              text: script,
+              reference_id: voiceId,
+              format: 'mp3',
+              prosody: {
+                speed: parseFloat(state.voSpeed) || 1.0,
+                volume: 0
+              }
+            })
+          });
+          if (!response.ok) {
+            if (response.status === 401 || response.status === 403) {
+              throw new Error('Fish Audio API Key salah atau tidak memiliki akses.');
+            }
+            if (response.status === 402 || response.status === 429) {
+              throw new Error('Kuota gratis Fish Audio habis atau batas permintaan tercapai.');
+            }
+            throw new Error(`HTTP ${response.status} dari Fish Audio TTS.`);
+          }
+          const mp3Blob = await response.blob();
+          if (state.voAudioUrl) URL.revokeObjectURL(state.voAudioUrl);
+          state.voAudioBlob = mp3Blob;
+          state.voAudioUrl = URL.createObjectURL(mp3Blob);
+          showToast(`Audio Voice Over (${voiceLabel}) berhasil dibuat via Fish Audio!`);
+        } catch (err) {
+          state.lastError = err.message;
+          showToast(`Gagal membuat audio Fish Audio: ${err.message}`, 'error');
+        } finally {
+          state.isGeneratingVOAudio = false;
+          render();
+        }
+        return;
+      }
+
+      // Jika menggunakan suara bawaan Gemini TTS
+      const apiKey = state.customApiKey.trim();
+      if (!apiKey) {
+        showToast('Silakan isi dan simpan Gemini API Key di menu Pengaturan API terlebih dahulu.', 'error');
+        return;
+      }
+
+      const selectedVoice = VOICE_TYPES.find((v) => v.id === state.voVoiceType) || VOICE_TYPES[3];
+      const combinedStylePrompt = `${selectedVoice.stylePrompt} Gunakan nuansa emosi ${selectedEmotion.prompt} dengan tingkat intensitas ${selectedLevel.label.toLowerCase()} (${selectedLevel.prompt}).`;
+
+      state.isGeneratingVOAudio = true;
+      state.lastError = '';
+      render();
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        const response = await fetchWithRetry(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${combinedStylePrompt}\n\n${script}` }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: selectedVoice.voiceName }
+                }
+              }
+            },
+            model: 'gemini-2.5-flash-preview-tts'
+          })
+        });
+        if (!response || !response.ok) throw new Error(`HTTP ${response ? response.status : 'Error'} dari Gemini TTS.`);
+        const data = await response.json();
+        const part = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
+        const audioData = part && part.inlineData && part.inlineData.data;
+        const mimeType = (part && part.inlineData && part.inlineData.mimeType) || 'audio/L16;rate=24000';
+        if (!audioData) throw new Error('API tidak mengembalikan data audio.');
+
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const pcm16 = new Int16Array(base64ToArrayBuffer(audioData));
+        const wavBlob = pcmToWavBlob(pcm16, sampleRate);
+
+        if (state.voAudioUrl) URL.revokeObjectURL(state.voAudioUrl);
+        state.voAudioBlob = wavBlob;
+        state.voAudioUrl = URL.createObjectURL(wavBlob);
+        showToast('Audio Voice Over berhasil dibuat!');
+      } catch (err) {
+        state.lastError = err.message;
+        showToast(`Gagal membuat audio TTS: ${err.message}`, 'error');
+      } finally {
+        state.isGeneratingVOAudio = false;
+        render();
+      }
+    }
+
+    async function handleCreateClone(type) {
+      const apiKey = state.fishAudioApiKey.trim();
+      if (!apiKey) {
+        showToast('Silakan isi dan simpan Fish Audio API Key di Pengaturan API terlebih dahulu.', 'error');
+        return;
+      }
+      const isSelf = type === 'self';
+      const form = isSelf ? state.cloneSelfForm : state.cloneOtherForm;
+      const name = isSelf ? form.name.trim() : form.ownerName.trim();
+      if (!name) {
+        showToast(isSelf ? 'Mohon isi nama suara.' : 'Mohon isi nama pemilik suara.', 'error');
+        return;
+      }
+      if (!form.file) {
+        showToast('Mohon unggah file rekaman suara (MP3/WAV).', 'error');
+        return;
+      }
+      if (form.file.size < 10 * 1024) {
+        showToast('Rekaman terlalu pendek. Gunakan rekaman minimal beberapa detik (MP3/WAV).', 'error');
+        return;
+      }
+      if (!form.agreed) {
+        showToast('Anda wajib mencentang kotak persetujuan terlebih dahulu.', 'error');
+        return;
+      }
+      if (!isSelf && !form.permissionNote.trim()) {
+        showToast('Keterangan izin wajib diisi untuk suara orang lain.', 'error');
+        return;
+      }
+
+      if (isSelf) state.isCloningSelf = true;
+      else state.isCloningOther = true;
+      render();
+
+      try {
+        const formData = new FormData();
+        formData.append('type', 'tts');
+        formData.append('title', name);
+        formData.append('description', isSelf ? 'Suara pribadi (Shopee Affiliate Studio)' : `Suara berizin: ${form.permissionNote.trim()}`);
+        formData.append('visibility', 'private');
+        formData.append('train_mode', 'fast');
+        formData.append('voices', form.file);
+
+        const response = await fetch('https://api.fish.audio/model', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${apiKey}` },
+          body: formData
+        });
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            throw new Error('Fish Audio API Key salah atau tidak memiliki akses.');
+          }
+          if (response.status === 402 || response.status === 429) {
+            throw new Error('Kuota gratis Fish Audio habis atau batas permintaan tercapai.');
+          }
+          if (response.status === 400 || response.status === 422) {
+            throw new Error('Rekaman terlalu pendek atau format audio tidak didukung.');
+          }
+          const errText = await response.text();
+          throw new Error(`HTTP ${response.status} — ${errText.slice(0, 120)}`);
+        }
+        const data = await response.json();
+        const modelId = data._id || data.id;
+        if (!modelId) throw new Error('Fish Audio tidak mengembalikan ID suara.');
+
+        const entry = {
+          voiceId: modelId,
+          name,
+          permissionNote: isSelf ? 'Suara sendiri' : form.permissionNote.trim(),
+          createdAt: new Date().toLocaleDateString('id-ID')
+        };
+
+        if (isSelf) {
+          state.clonedVoicesSelf.push(entry);
+          localStorage.setItem('clonedVoicesSelf', JSON.stringify(state.clonedVoicesSelf));
+          if (state.cloneSelfForm.previewUrl) URL.revokeObjectURL(state.cloneSelfForm.previewUrl);
+          state.cloneSelfForm = { name: '', file: null, previewUrl: null, agreed: false };
+        } else {
+          state.clonedVoicesOthers.push(entry);
+          localStorage.setItem('clonedVoicesOthers', JSON.stringify(state.clonedVoicesOthers));
+          if (state.cloneOtherForm.previewUrl) URL.revokeObjectURL(state.cloneOtherForm.previewUrl);
+          state.cloneOtherForm = { ownerName: '', permissionNote: '', file: null, previewUrl: null, agreed: false };
+        }
+        showToast(`Suara cloning "${name}" berhasil disimpan di Fish Audio!`);
+      } catch (err) {
+        state.lastError = err.message;
+        showToast(`Gagal membuat voice cloning: ${err.message}`, 'error');
+      } finally {
+        if (isSelf) state.isCloningSelf = false;
+        else state.isCloningOther = false;
+        render();
+      }
+    }
+
+    async function handleDeleteClone(type, voiceId) {
+      const list = type === 'self' ? state.clonedVoicesSelf : state.clonedVoicesOthers;
+      const target = list.find((v) => v.voiceId === voiceId);
+      if (!target) return;
+      if (!confirm(`Yakin ingin menghapus suara cloning "${target.name}" dari Fish Audio dan browser ini?`)) return;
+
+      const apiKey = state.fishAudioApiKey.trim();
+      if (apiKey) {
+        try {
+          await fetch(`https://api.fish.audio/model/${encodeURIComponent(voiceId)}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${apiKey}` }
+          });
+        } catch (err) {
+          showToast(`Peringatan: gagal menghapus di Fish Audio (${err.message}), menghapus dari browser.`, 'error');
+        }
+      }
+
+      if (type === 'self') {
+        state.clonedVoicesSelf = state.clonedVoicesSelf.filter((v) => v.voiceId !== voiceId);
+        localStorage.setItem('clonedVoicesSelf', JSON.stringify(state.clonedVoicesSelf));
+      } else {
+        state.clonedVoicesOthers = state.clonedVoicesOthers.filter((v) => v.voiceId !== voiceId);
+        localStorage.setItem('clonedVoicesOthers', JSON.stringify(state.clonedVoicesOthers));
+      }
+      if (state.voVoiceType === `clone:${voiceId}`) state.voVoiceType = 'dewasa-perempuan';
+      showToast(`Suara cloning "${target.name}" telah dihapus.`);
+      render();
+    }
+
+    // =========================================================
+    // 7. RENDER HALAMAN
+    // =========================================================
+    function getRatioClass(ratio) {
+      switch (ratio) {
+        case '9:16': return 'aspect-[9/16] max-w-[240px]';
+        case '16:9': return 'aspect-video';
+        case '4:5': return 'aspect-[4/5] max-w-[280px]';
+        default: return 'aspect-square max-w-[300px]';
+      }
+    }
+
     function renderNav() {
-      const container = document.getElementById('nav-container');
-      container.innerHTML = NAV_ITEMS.map((item) => {
+      const nav = document.getElementById('nav-container');
+      nav.innerHTML = NAV_ITEMS.map((item) => {
         const active = state.activeMenu === item.id;
         return `
-          <button
-            data-menu="${item.id}"
-            class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-              active
-                ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20'
-                : 'text-neutral-400 hover:bg-neutral-900 hover:text-white'
-            }"
-          >
+          <button data-nav="${item.id}" type="button" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+            active ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' : 'text-neutral-400 hover:bg-neutral-900 hover:text-white'
+          }">
             <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">${item.label}</span>
           </button>
         `;
       }).join('');
-
-      container.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeMenu = btn.dataset.menu;
-          state.isMobileMenuOpen = false;
-          document.getElementById('sidebar').classList.add('hidden');
-          document.getElementById('sidebar').classList.remove('flex');
-          render();
-        });
-      });
     }
 
     function renderBeranda() {
-      const imgSection = !state.productImage
-        ? `
-          <div id="dropzone" class="border-2 border-dashed border-neutral-300 hover:border-orange-500 rounded-2xl p-8 text-center cursor-pointer transition-colors bg-neutral-50 hover:bg-orange-50/40">
+      const hasGeminiKey = !!state.customApiKey.trim();
+      const uploadBox = !state.productImage
+        ? `<div id="drop-zone" class="border-2 border-dashed border-neutral-300 hover:border-orange-500 rounded-2xl p-8 text-center cursor-pointer transition-colors bg-neutral-50 hover:bg-orange-50/40">
             <i data-lucide="upload" class="w-10 h-10 text-orange-500 mx-auto mb-3"></i>
             <p class="text-sm font-semibold text-neutral-800">Drag &amp; drop foto di sini</p>
             <p class="text-xs text-neutral-500 mt-1">Atau klik untuk memilih (JPG, JPEG, PNG)</p>
-          </div>
-        `
-        : `
-          <div class="space-y-3">
+          </div>`
+        : `<div class="space-y-3">
             <div class="relative rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-square flex items-center justify-center">
               <img src="${state.productImage.dataUrl}" alt="Preview Produk" class="w-full h-full object-contain" />
             </div>
             <div class="flex gap-2">
-              <button id="btn-replace-img" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-neutral-300 text-xs font-semibold hover:bg-neutral-100">
+              <button id="btn-change-img" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-neutral-300 text-xs font-semibold hover:bg-neutral-100">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Ganti Foto
               </button>
-              <button id="btn-remove-img" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100">
+              <button id="btn-remove-img" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
               </button>
             </div>
-            ${state.customApiKey.trim() ? `
-              <button id="btn-scan-product" type="button" ${state.isScanningProduct ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-xl bg-neutral-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-60 shadow-sm">
-                <i data-lucide="${state.isScanningProduct ? 'loader-2' : 'scan-search'}" class="w-4 h-4 text-orange-400 ${state.isScanningProduct ? 'animate-spin' : ''}"></i>
-                ${state.isScanningProduct ? 'Sedang Menganalisis Foto...' : 'Scan & Isi Otomatis'}
+            ${hasGeminiKey ? `
+              <button id="btn-scan-product" type="button" ${state.isScanningProduct ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-neutral-900 hover:bg-black text-white text-xs font-extrabold flex items-center justify-center gap-2 disabled:opacity-60">
+                <i data-lucide="${state.isScanningProduct ? 'loader-2' : 'scan-search'}" class="w-4 h-4 ${state.isScanningProduct ? 'animate-spin' : ''}"></i>
+                ${state.isScanningProduct ? 'Menganalisis Gambar...' : 'Scan & Isi Otomatis'}
               </button>
             ` : ''}
-            ${state.scanError ? `
-              <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-700">
-                <strong>Scan Gagal:</strong> ${escapeHtml(state.scanError)}
-              </div>
-            ` : ''}
-          </div>
-        `;
-
-      const storyboardCards = STORYBOARD_TYPES.map((type) => {
-        const selected = state.storyboardType === type.id;
-        return `
-          <button data-sb-type="${type.id}" class="sb-type-btn text-left p-4 rounded-2xl border-2 transition-all ${
-            selected ? 'border-orange-500 bg-orange-50/70 shadow-sm' : 'border-neutral-200 hover:border-neutral-300 bg-white'
-          }">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="font-bold text-sm text-neutral-900">${type.title}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-900 text-white">${type.badge}</span>
-            </div>
-            <p class="text-xs text-neutral-600 leading-relaxed">${type.desc}</p>
-          </button>
-        `;
-      }).join('');
-
-      const ratioButtons = ASPECT_RATIOS.map((r) => `
-        <button data-ratio="${r.id}" class="ratio-btn p-2.5 rounded-xl border text-left transition-all ${
-          state.aspectRatio === r.id
-            ? 'border-orange-500 bg-orange-50 text-orange-700 font-bold'
-            : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'
-        }">
-          <div class="flex items-center gap-1.5 text-xs">
-            <i data-lucide="${r.icon}" class="w-3.5 h-3.5"></i> ${r.label}
-          </div>
-          <div class="text-[10px] opacity-75 mt-0.5">${r.desc}</div>
-        </button>
-      `).join('');
-
-      const voOptions = VO_STYLES.map((s) =>
-        `<option value="${s.id}" ${state.voStyle === s.id ? 'selected' : ''}>${s.label} — ${s.goal}</option>`
-      ).join('');
-
-      const durationButtons = VO_DURATIONS.map((d) => `
-        <button data-duration="${d}" class="duration-btn px-3 py-1.5 rounded-lg text-xs font-bold border ${
-          state.voDuration === d ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-neutral-50 text-neutral-700 border-neutral-200'
-        }">${d}s</button>
-      `).join('');
-
-      const captionOptions = CAPTION_STYLES.map((c) =>
-        `<option value="${c.id}" ${state.captionStyle === c.id ? 'selected' : ''}>${c.label} — ${c.focus}</option>`
-      ).join('');
+          </div>`;
 
       return `
         <div class="space-y-6">
@@ -1207,11 +1372,8 @@ Rasio Gambar: ${state.aspectRatio}`;
               </span>
               <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Satu Foto Produk, Jadi Konten Promosi Siap Posting.</h2>
               <p class="text-neutral-300 text-sm sm:text-base">
-                Unggah foto produk Anda, pilih variasi storyboard, atur gaya voice over &amp; caption, lalu hasilkan materi promosi profesional untuk TikTok, Shopee Video, Instagram, dan YouTube.
+                Unggah foto produk, generate storyboard 4 panel, naskah voice over, audio cloning Fish Audio, caption, dan hashtag otomatis.
               </p>
-            </div>
-            <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
-              <i data-lucide="sparkles" class="w-48 h-48 text-orange-500"></i>
             </div>
           </div>
 
@@ -1220,10 +1382,9 @@ Rasio Gambar: ${state.aspectRatio}`;
               <h3 class="font-bold text-neutral-900 flex items-center gap-2">
                 <i data-lucide="upload" class="w-4 h-4 text-orange-500"></i> Upload Foto Produk
               </h3>
-              ${imgSection}
-              <input id="file-input" type="file" accept="image/jpeg,image/jpg,image/png" class="hidden" />
+              ${uploadBox}
               <p class="text-[11px] text-neutral-500 bg-neutral-50 p-3 rounded-xl border border-neutral-100">
-                <strong>Penting:</strong> AI akan mempertahankan bentuk, warna, logo, tulisan, kemasan, dan detail produk sesuai foto asli.
+                <strong>Penting:</strong> AI mempertahankan bentuk, warna, logo, tulisan, kemasan, dan detail produk sesuai foto asli.
               </p>
             </div>
 
@@ -1232,24 +1393,24 @@ Rasio Gambar: ${state.aspectRatio}`;
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Nama Produk <span class="text-orange-500">*</span></label>
-                  <input id="input-name" type="text" value="${escapeHtml(state.productInfo.name)}" placeholder="Contoh: Lampu Meja LED Minimalis Wireless" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  <input id="inp-prod-name" type="text" value="${escapeHtml(state.productInfo.name)}" placeholder="Contoh: Jas Hujan Anti Air Dewasa" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Harga Produk</label>
-                  <input id="input-price" type="text" value="${escapeHtml(state.productInfo.price)}" placeholder="Contoh: Rp 79.000" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-                  ${state.scanPriceNote ? `<p class="text-[11px] text-amber-600 font-medium mt-1">${escapeHtml(state.scanPriceNote)}</p>` : ''}
+                  <input id="inp-prod-price" type="text" value="${escapeHtml(state.productInfo.price)}" placeholder="Contoh: Rp 79.000" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  ${state.priceNotReadableNote ? `<p class="text-[11px] text-amber-600 font-semibold mt-1">${escapeHtml(state.priceNotReadableNote)}</p>` : ''}
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Target Pembeli</label>
-                  <input id="input-target" type="text" value="${escapeHtml(state.productInfo.targetAudience)}" placeholder="Contoh: Mahasiswa, pekerja WFH" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  <input id="inp-prod-target" type="text" value="${escapeHtml(state.productInfo.targetAudience)}" placeholder="Contoh: Pengendara motor harian" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Keunggulan Produk</label>
-                  <textarea id="input-benefits" rows="2" placeholder="Contoh: Baterai tahan 12 jam, 3 warna cahaya, ringan &amp; estetik" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">${escapeHtml(state.productInfo.benefits)}</textarea>
+                  <textarea id="inp-prod-benefits" rows="2" placeholder="Contoh: Anti rembes, bahan tebal, mudah dilipat, ringan" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">${escapeHtml(state.productInfo.benefits)}</textarea>
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Informasi Promo (Opsional)</label>
-                  <input id="input-promo" type="text" value="${escapeHtml(state.productInfo.promo)}" placeholder="Contoh: Diskon 30% + Gratis Ongkir hari ini" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  <input id="inp-prod-promo" type="text" value="${escapeHtml(state.productInfo.promo)}" placeholder="Contoh: Diskon 30% + Gratis Ongkir hari ini" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
                 </div>
               </div>
             </div>
@@ -1257,28 +1418,58 @@ Rasio Gambar: ${state.aspectRatio}`;
 
           <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm space-y-4">
             <h3 class="font-bold text-neutral-900">Pilih Variasi Storyboard</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${storyboardCards}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${STORYBOARD_TYPES.map((t) => `
+                <button data-sb-type="${t.id}" type="button" class="sb-type-btn text-left p-4 rounded-2xl border-2 transition-all ${
+                  state.storyboardType === t.id ? 'border-orange-500 bg-orange-50/70 shadow-sm' : 'border-neutral-200 hover:border-neutral-300 bg-white'
+                }">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-bold text-sm text-neutral-900">${t.title}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-900 text-white">${t.badge}</span>
+                  </div>
+                  <p class="text-xs text-neutral-600 leading-relaxed">${t.desc}</p>
+                </button>
+              `).join('')}
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm space-y-3">
               <h4 class="font-bold text-sm text-neutral-900">Rasio Gambar</h4>
-              <div class="grid grid-cols-2 gap-2">${ratioButtons}</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${ASPECT_RATIOS.map((r) => `
+                  <button data-ratio="${r.id}" type="button" class="ratio-btn p-2.5 rounded-xl border text-left transition-all ${
+                    state.aspectRatio === r.id ? 'border-orange-500 bg-orange-50 text-orange-700 font-bold' : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'
+                  }">
+                    <div class="flex items-center gap-1.5 text-xs"><i data-lucide="${r.icon}" class="w-3.5 h-3.5"></i> ${r.label}</div>
+                    <div class="text-[10px] opacity-75 mt-0.5">${r.desc}</div>
+                  </button>
+                `).join('')}
+              </div>
             </div>
 
             <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm space-y-3">
               <h4 class="font-bold text-sm text-neutral-900">Gaya &amp; Durasi Voice Over</h4>
-              <select id="select-vo-style" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">${voOptions}</select>
-              <div class="flex flex-wrap gap-1.5">${durationButtons}</div>
+              <select id="sel-vo-style" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">
+                ${VO_STYLES.map((s) => `<option value="${s.id}" ${state.voStyle === s.id ? 'selected' : ''}>${s.label} — ${s.goal}</option>`).join('')}
+              </select>
+              <div class="flex flex-wrap gap-1.5">
+                ${VO_DURATIONS.map((d) => `
+                  <button data-dur="${d}" type="button" class="dur-btn px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                    state.voDuration === d ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-neutral-50 text-neutral-700 border-neutral-200'
+                  }">${d}s</button>
+                `).join('')}
+              </div>
             </div>
 
             <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm space-y-3">
               <h4 class="font-bold text-sm text-neutral-900">Gaya Caption</h4>
-              <select id="select-caption-style" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">${captionOptions}</select>
-              <button id="btn-generate-all" ${state.isGeneratingAll ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition-all disabled:opacity-60">
-                ${state.isGeneratingAll
-                  ? '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memproses AI...'
-                  : '<i data-lucide="sparkles" class="w-4 h-4"></i> GENERATE ALL'}
+              <select id="sel-caption-style" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">
+                ${CAPTION_STYLES.map((c) => `<option value="${c.id}" ${state.captionStyle === c.id ? 'selected' : ''}>${c.label} — ${c.focus}</option>`).join('')}
+              </select>
+              <button id="btn-generate-all" type="button" ${state.isGeneratingAll ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition-all disabled:opacity-60">
+                <i data-lucide="${state.isGeneratingAll ? 'loader-2' : 'sparkles'}" class="w-4 h-4 ${state.isGeneratingAll ? 'animate-spin' : ''}"></i>
+                ${state.isGeneratingAll ? 'Memproses AI...' : 'GENERATE ALL'}
               </button>
             </div>
           </div>
@@ -1287,95 +1478,99 @@ Rasio Gambar: ${state.aspectRatio}`;
     }
 
     function renderStoryboard() {
-      const content = state.results.scenes.length === 0
-        ? `
-          <div class="bg-white rounded-2xl p-12 text-center border border-neutral-200">
-            <i data-lucide="layout-template" class="w-12 h-12 text-neutral-300 mx-auto mb-3"></i>
-            <p class="font-semibold text-neutral-700">Belum ada storyboard.</p>
-            <button id="btn-back-home" class="mt-3 px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">Kembali ke Beranda</button>
-          </div>
-        `
-        : `<div class="grid grid-cols-1 gap-6">${state.results.scenes.map((scene, idx) => `
-          <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div class="md:col-span-4 flex flex-col items-center">
-              <div class="w-full ${getRatioClass(state.aspectRatio)} bg-neutral-100 rounded-xl overflow-hidden border border-neutral-200 relative flex items-center justify-center">
-                ${scene.imageUrl
-                  ? `<img src="${scene.imageUrl}" alt="Scene ${scene.sceneNumber}" class="w-full h-full object-cover" />`
-                  : '<span class="text-xs text-neutral-400">Belum ada gambar</span>'}
-                ${scene.overlayText
-                  ? `<div class="absolute bottom-3 left-3 right-3 bg-black/75 text-white text-xs font-bold px-3 py-1.5 rounded-lg text-center">${escapeHtml(scene.overlayText)}</div>`
-                  : ''}
-                ${scene.isDemo
-                  ? '<span class="absolute top-2 left-2 bg-amber-400 text-black text-[10px] font-black px-2 py-0.5 rounded">DEMO</span>'
-                  : ''}
-              </div>
-              <div class="flex flex-wrap gap-1.5 mt-3 justify-center">
-                <button data-gen-scene="${idx}" ${state.generatingSceneIndex === idx ? 'disabled' : ''} class="gen-scene-btn flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-500 text-white text-[11px] font-bold hover:bg-orange-600 disabled:opacity-50">
-                  <i data-lucide="${state.generatingSceneIndex === idx ? 'loader-2' : 'sparkles'}" class="w-3 h-3 ${state.generatingSceneIndex === idx ? 'animate-spin' : ''}"></i>
-                  ${scene.imageUrl ? 'Generate Ulang AI' : 'Generate AI'}
+      const gridSection = `
+        <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-neutral-900 flex items-center gap-2">
+                <i data-lucide="grid-2x2" class="w-4 h-4 text-orange-500"></i> Storyboard 1 Foto untuk 4 Adegan (Rasio 9:16 • 2×2)
+              </h3>
+              <p class="text-xs text-neutral-500">
+                1 gambar vertikal siap pakai untuk video slideshow. Kontak penjual di Panel 4 hanya tampil jika diisi di Pengaturan API.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-gen-grid-sb" type="button" ${state.isGeneratingGrid ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-60">
+                <i data-lucide="${state.isGeneratingGrid ? 'loader-2' : 'sparkles'}" class="w-3.5 h-3.5 ${state.isGeneratingGrid ? 'animate-spin' : ''}"></i>
+                ${state.isGeneratingGrid ? 'Membuat Storyboard...' : 'Generate Storyboard 4 Panel'}
+              </button>
+              ${state.gridStoryboardUrl ? `
+                <button id="btn-dl-grid-sb" type="button" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-black text-white text-xs font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Storyboard
                 </button>
-                ${scene.imageUrl ? `
-                  <button data-dl-scene="${idx}" data-dl-fmt="png" class="dl-scene-btn flex items-center gap-1 px-3 py-1.5 rounded-lg bg-neutral-900 text-white text-[11px] font-bold hover:bg-neutral-800">
-                    <i data-lucide="download" class="w-3 h-3"></i> Unduh Gambar
-                  </button>
-                  <button data-dl-scene="${idx}" data-dl-fmt="jpg" class="dl-scene-btn px-2.5 py-1.5 rounded-lg border border-neutral-300 text-[11px] font-semibold hover:bg-neutral-50">JPG</button>
-                ` : ''}
-              </div>
-            </div>
-            <div class="md:col-span-8 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-neutral-900 text-white text-xs font-bold">SCENE ${scene.sceneNumber}</span>
-                <span class="flex items-center gap-1 text-xs text-neutral-500 font-medium">
-                  <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${escapeHtml(scene.duration)}
-                </span>
-              </div>
-              <p class="text-sm text-neutral-800 font-medium">${escapeHtml(scene.visualDescription)}</p>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                <div class="bg-neutral-50 p-2.5 rounded-xl">
-                  <div class="text-neutral-400 font-semibold flex items-center gap-1"><i data-lucide="layers" class="w-3 h-3"></i> Posisi</div>
-                  <div class="font-bold text-neutral-800 mt-0.5">${escapeHtml(scene.productPosition)}</div>
-                </div>
-                <div class="bg-neutral-50 p-2.5 rounded-xl">
-                  <div class="text-neutral-400 font-semibold flex items-center gap-1"><i data-lucide="camera" class="w-3 h-3"></i> Kamera</div>
-                  <div class="font-bold text-neutral-800 mt-0.5">${escapeHtml(scene.cameraAngle)}</div>
-                </div>
-                <div class="bg-neutral-50 p-2.5 rounded-xl">
-                  <div class="text-neutral-400 font-semibold flex items-center gap-1"><i data-lucide="sun" class="w-3 h-3"></i> Lighting</div>
-                  <div class="font-bold text-neutral-800 mt-0.5">${escapeHtml(scene.lighting)}</div>
-                </div>
-              </div>
-              <div class="bg-orange-50/60 border border-orange-200/70 rounded-xl p-3 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold text-orange-800 uppercase">Prompt Generate Gambar</span>
-                  <button data-edit-prompt="${idx}" class="edit-prompt-btn text-[11px] font-bold text-orange-600 hover:underline flex items-center gap-1">
-                    <i data-lucide="edit-3" class="w-3 h-3"></i> Edit Prompt
-                  </button>
-                </div>
-                <p class="text-xs text-neutral-700 leading-relaxed">${escapeHtml(scene.imagePrompt)}</p>
-              </div>
+              ` : ''}
             </div>
           </div>
-        `).join('')}</div>`;
+          ${state.gridStoryboardUrl ? `
+            <div class="flex justify-center bg-neutral-100 rounded-2xl p-4 border border-neutral-200">
+              <img src="${state.gridStoryboardUrl}" alt="Storyboard 4 Panel 9:16" class="max-h-[680px] w-auto rounded-xl shadow-xl border border-neutral-300" />
+            </div>
+          ` : `
+            <div class="bg-neutral-50 border-2 border-dashed border-neutral-200 rounded-2xl p-8 text-center text-xs text-neutral-500">
+              Upload 1 foto produk dan isi Nama Produk, Target Pembeli, serta Keunggulan di Beranda, lalu klik <strong>Generate Storyboard 4 Panel</strong>.
+            </div>
+          `}
+        </div>
+      `;
+
+      const sceneCards = state.results.scenes.length === 0
+        ? `<div class="bg-white rounded-2xl p-10 text-center border border-neutral-200">
+            <p class="font-semibold text-neutral-700 text-sm">Belum ada adegan storyboard individual.</p>
+            <button id="btn-back-home" type="button" class="mt-3 px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">Kembali ke Beranda</button>
+          </div>`
+        : state.results.scenes.map((scene, idx) => `
+            <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6">
+              <div class="md:col-span-4 flex flex-col items-center">
+                <div class="w-full ${getRatioClass(state.aspectRatio)} bg-neutral-100 rounded-xl overflow-hidden border border-neutral-200 relative flex items-center justify-center">
+                  ${scene.imageUrl ? `<img src="${scene.imageUrl}" alt="Scene ${scene.sceneNumber}" class="w-full h-full object-cover" />` : '<span class="text-xs text-neutral-400">Belum ada gambar</span>'}
+                  ${scene.overlayText ? `<div class="absolute bottom-3 left-3 right-3 bg-black/75 text-white text-xs font-bold px-3 py-1.5 rounded-lg text-center">${escapeHtml(scene.overlayText)}</div>` : ''}
+                  ${scene.isDemo ? '<span class="absolute top-2 left-2 bg-amber-400 text-black text-[10px] font-black px-2 py-0.5 rounded">DEMO</span>' : ''}
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-3 justify-center">
+                  <button data-gen-scene="${idx}" type="button" ${state.generatingSceneIndex === idx ? 'disabled' : ''} class="gen-scene-btn flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-500 text-white text-[11px] font-bold hover:bg-orange-600 disabled:opacity-50">
+                    <i data-lucide="${state.generatingSceneIndex === idx ? 'loader-2' : 'sparkles'}" class="w-3 h-3 ${state.generatingSceneIndex === idx ? 'animate-spin' : ''}"></i>
+                    ${scene.imageUrl ? 'Generate Ulang' : 'Generate AI'}
+                  </button>
+                  ${scene.imageUrl ? `
+                    <button data-dl-url="${scene.imageUrl}" data-dl-name="scene-${scene.sceneNumber}" data-dl-fmt="png" type="button" class="dl-img-btn px-2.5 py-1.5 rounded-lg bg-neutral-900 text-white text-[11px] font-bold">Unduh Gambar (PNG)</button>
+                    <button data-dl-url="${scene.imageUrl}" data-dl-name="scene-${scene.sceneNumber}" data-dl-fmt="jpg" type="button" class="dl-img-btn px-2.5 py-1.5 rounded-lg border border-neutral-300 text-[11px] font-semibold">JPG</button>
+                  ` : ''}
+                </div>
+              </div>
+              <div class="md:col-span-8 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-neutral-900 text-white text-xs font-bold">SCENE ${scene.sceneNumber}</span>
+                  <span class="text-xs text-neutral-500 font-medium">${escapeHtml(scene.duration)}</span>
+                </div>
+                <p class="text-sm text-neutral-800 font-medium">${escapeHtml(scene.visualDescription)}</p>
+                <div class="bg-orange-50/60 border border-orange-200/70 rounded-xl p-3 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-orange-800 uppercase">Prompt Generate Gambar</span>
+                    <button data-edit-prompt="${idx}" type="button" class="edit-prompt-btn text-[11px] font-bold text-orange-600 hover:underline flex items-center gap-1">
+                      <i data-lucide="edit-3" class="w-3 h-3"></i> Edit Prompt
+                    </button>
+                  </div>
+                  <p class="text-xs text-neutral-700 leading-relaxed">${escapeHtml(scene.imagePrompt)}</p>
+                </div>
+              </div>
+            </div>
+          `).join('');
 
       return `
         <div class="space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-extrabold text-neutral-900">Storyboard &amp; Hasil Generate</h2>
-              <p class="text-sm text-neutral-500">
-                Variasi: <strong class="text-orange-600">${escapeHtml(state.storyboardType)}</strong> • Rasio: <strong>${escapeHtml(state.aspectRatio)}</strong>
-              </p>
+              <p class="text-sm text-neutral-500">Variasi: <strong class="text-orange-600">${state.storyboardType}</strong> • Rasio: <strong>${state.aspectRatio}</strong></p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="btn-download-zip" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800">
+              <button id="btn-dl-zip" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800">
                 <i data-lucide="file-archive" class="w-4 h-4"></i> Download ZIP
-              </button>
-              <button id="btn-regen-all" ${state.isGeneratingAll ? 'disabled' : ''} class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600">
-                <i data-lucide="refresh-cw" class="w-4 h-4 ${state.isGeneratingAll ? 'animate-spin' : ''}"></i> Generate Ulang
               </button>
             </div>
           </div>
-          ${content}
+          ${gridSection}
+          <div class="grid grid-cols-1 gap-6">${sceneCards}</div>
         </div>
       `;
     }
@@ -1395,209 +1590,77 @@ Rasio Gambar: ${state.aspectRatio}`;
         ${selfCloneOptions ? `<optgroup label="Suara Saya">${selfCloneOptions}</optgroup>` : ''}
         ${otherCloneOptions ? `<optgroup label="Suara Orang Lain (Berizin)">${otherCloneOptions}</optgroup>` : ''}
       `;
-      const allClones = [...state.clonedVoicesSelf, ...state.clonedVoicesOthers];
-      const activeClone = state.voVoiceType.startsWith('clone:') ? allClones.find((c) => `clone:${c.voiceId}` === state.voVoiceType) : null;
-      const selectedVoiceObj = activeClone
-        ? { label: `${activeClone.name} (Cloning)`, stylePrompt: 'Menggunakan suara cloning ElevenLabs sesuai rekaman asli.' }
-        : (VOICE_TYPES.find((v) => v.id === state.voVoiceType) || VOICE_TYPES[3]);
       const emotionOptions = VO_EMOTIONS.map((e) =>
         `<option value="${e.id}" ${state.voEmotion === e.id ? 'selected' : ''}>${e.label}</option>`
       ).join('');
-      const selectedEmotionObj = VO_EMOTIONS.find((e) => e.id === state.voEmotion) || VO_EMOTIONS[0];
-      const levelButtons = VO_EMOTION_LEVELS.map((l) => `
-        <button type="button" data-vo-level="${l.id}" class="vo-level-btn flex-1 py-2 rounded-xl text-xs font-bold border transition-all ${
-          state.voEmotionLevel === l.id
-            ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
-            : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50'
-        }">${l.label}</button>
-      `).join('');
-      const speedButtons = VO_SPEEDS.map((s) => `
-        <button type="button" data-vo-speed="${s.id}" class="vo-speed-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
-          state.voSpeed === s.id
-            ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm'
-            : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50'
-        }">${s.label}</button>
-      `).join('');
+      const levelOptions = VO_EMOTION_LEVELS.map((l) =>
+        `<option value="${l.id}" ${state.voEmotionLevel === l.id ? 'selected' : ''}>${l.label}</option>`
+      ).join('');
+      const speedOptions = VO_SPEEDS.map((s) =>
+        `<option value="${s.value}" ${state.voSpeed === s.value ? 'selected' : ''}>${s.label}</option>`
+      ).join('');
 
       return `
         <div class="space-y-6">
           <div>
             <h2 class="text-2xl font-extrabold text-neutral-900">Voice Over Generator</h2>
-            <p class="text-sm text-neutral-500">
-              Gaya: <strong>${escapeHtml(state.voStyle)}</strong> • Durasi: <strong>${state.voDuration} detik</strong> • Suara: <strong>${escapeHtml(selectedVoiceObj.label)}</strong> • Emosi: <strong>${escapeHtml(selectedEmotionObj.label)} (${escapeHtml(state.voEmotionLevel)})</strong> • Kecepatan: <strong>${escapeHtml(state.voSpeed)}x</strong>
-            </p>
+            <p class="text-sm text-neutral-500">Gaya: <strong>${state.voStyle}</strong> • Durasi: <strong>${state.voDuration} detik</strong></p>
           </div>
+
           <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Naskah Siap Rekam</span>
-              <div class="flex gap-2">
-                <button id="btn-edit-vo" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-bold hover:bg-neutral-50">
-                  <i data-lucide="${state.isEditingVO ? 'save' : 'edit-3'}" class="w-3.5 h-3.5"></i> ${state.isEditingVO ? 'Simpan' : 'Edit Naskah'}
-                </button>
-                <button id="btn-copy-vo" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white text-xs font-bold">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Naskah
-                </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Tipe Suara</label>
+                <select id="sel-vo-voice" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">${voiceOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Nuansa Emosi</label>
+                <select id="sel-vo-emotion" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">${emotionOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Tingkat Emosi</label>
+                <select id="sel-vo-level" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">${levelOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Kecepatan Bicara</label>
+                <select id="sel-vo-speed" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium">${speedOptions}</select>
               </div>
             </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100">
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-gen-vo-audio" type="button" ${state.isGeneratingVOAudio ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-60">
+                  <i data-lucide="${state.isGeneratingVOAudio ? 'loader-2' : 'volume-2'}" class="w-4 h-4 ${state.isGeneratingVOAudio ? 'animate-spin' : ''}"></i>
+                  ${state.isGeneratingVOAudio ? 'Membuat Audio...' : 'Buat Audio Voice Over'}
+                </button>
+                <button id="btn-edit-vo" type="button" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs font-bold hover:bg-neutral-50">
+                  ${state.isEditingVO ? 'Simpan Naskah' : 'Edit Naskah'}
+                </button>
+                <button id="btn-copy-vo" type="button" class="px-3 py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold">Salin Naskah</button>
+              </div>
+            </div>
+
+            ${state.voAudioUrl ? `
+              <div class="p-4 rounded-xl bg-neutral-900 text-white space-y-3">
+                <audio id="vo-audio-player" src="${state.voAudioUrl}" controls class="w-full h-10"></audio>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btn-play-vo" type="button" class="px-4 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i> Putar
+                  </button>
+                  <button id="btn-dl-vo-mp3" type="button" class="px-4 py-1.5 rounded-lg bg-white text-neutral-900 hover:bg-neutral-100 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh MP3
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+
             ${state.isEditingVO
-              ? `<textarea id="vo-textarea" rows="12" class="w-full p-4 rounded-xl border border-orange-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-orange-500">${escapeHtml(state.editedVO)}</textarea>`
-              : `<pre class="whitespace-pre-wrap font-sans text-sm text-neutral-800 bg-neutral-50 p-5 rounded-xl border border-neutral-100 leading-relaxed min-h-[200px]">${escapeHtml(state.results.voScript || 'Belum ada naskah Voice Over. Silakan klik GENERATE ALL dari Beranda.')}</pre>`}
-
-            <div class="pt-4 border-t border-neutral-200 space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-                <div>
-                  <label class="block text-xs font-bold text-neutral-700 mb-1.5">Pilih Tipe Suara (Gemini TTS)</label>
-                  <select id="select-vo-voice-type" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
-                    ${voiceOptions}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-neutral-700 mb-1.5">Nuansa Emosi</label>
-                  <select id="select-vo-emotion" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
-                    ${emotionOptions}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-neutral-700 mb-1.5">Tingkat Emosi</label>
-                  <div class="flex gap-2">${levelButtons}</div>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-neutral-700 mb-1.5">Kecepatan Bicara (Nada Tetap)</label>
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${speedButtons}</div>
-                </div>
-              </div>
-              <button id="btn-gen-vo-audio" ${state.isGeneratingVOAudio ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-sm font-extrabold shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 disabled:opacity-60">
-                <i data-lucide="${state.isGeneratingVOAudio ? 'loader-2' : 'volume-2'}" class="w-4 h-4 ${state.isGeneratingVOAudio ? 'animate-spin' : ''}"></i>
-                ${state.isGeneratingVOAudio ? 'Membuat Audio TTS...' : 'Buat Audio Voice Over'}
-              </button>
-              <p class="text-[11px] text-neutral-500 bg-orange-50/60 border border-orange-100 p-3 rounded-xl">
-                <strong>Arahan Gaya:</strong> ${escapeHtml(selectedVoiceObj.stylePrompt)} Nuansa emosi: <strong>${escapeHtml(selectedEmotionObj.label)}</strong> (${escapeHtml(state.voEmotionLevel)}).
-              </p>
-
-              ${state.voAudioUrl ? `
-                <div class="bg-neutral-900 text-white p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <audio id="vo-audio-player" src="${state.voAudioUrl}" class="w-full sm:w-auto flex-1" controls></audio>
-                  <div class="flex items-center gap-2 w-full sm:w-auto">
-                    <button id="btn-play-vo-audio" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-                      <i data-lucide="play" class="w-3.5 h-3.5"></i> Putar
-                    </button>
-                    <button id="btn-dl-vo-mp3" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white text-neutral-900 hover:bg-neutral-100 text-xs font-bold flex items-center justify-center gap-1.5">
-                      <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh MP3
-                    </button>
-                  </div>
-                </div>
-              ` : ''}
-            </div>
+              ? `<textarea id="vo-edit-textarea" rows="10" class="w-full p-4 rounded-xl border border-orange-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-orange-500">${escapeHtml(state.results.voScript)}</textarea>`
+              : `<pre class="whitespace-pre-wrap font-sans text-sm text-neutral-800 bg-neutral-50 p-5 rounded-xl border border-neutral-100 leading-relaxed min-h-[180px]">${escapeHtml(state.results.voScript || 'Belum ada naskah Voice Over. Klik GENERATE ALL dari Beranda.')}</pre>`
+            }
           </div>
         </div>
       `;
-    }
-
-    async function handleCreateClone(type) {
-      const apiKey = state.elevenLabsApiKey.trim();
-      if (!apiKey) {
-        showToast('Silakan isi dan simpan ElevenLabs API Key di Pengaturan API terlebih dahulu.', 'error');
-        return;
-      }
-      const isSelf = type === 'self';
-      const form = isSelf ? state.cloneSelfForm : state.cloneOtherForm;
-      const name = isSelf ? form.name.trim() : form.ownerName.trim();
-      if (!name) {
-        showToast(isSelf ? 'Mohon isi nama suara.' : 'Mohon isi nama pemilik suara.', 'error');
-        return;
-      }
-      if (!form.file) {
-        showToast('Mohon unggah file rekaman suara (MP3/WAV).', 'error');
-        return;
-      }
-      if (!form.agreed) {
-        showToast('Anda wajib mencentang kotak persetujuan terlebih dahulu.', 'error');
-        return;
-      }
-      if (!isSelf && !form.permissionNote.trim()) {
-        showToast('Keterangan izin wajib diisi untuk suara orang lain.', 'error');
-        return;
-      }
-
-      if (isSelf) state.isCloningSelf = true;
-      else state.isCloningOther = true;
-      render();
-
-      try {
-        const formData = new FormData();
-        formData.append('name', name);
-        formData.append('description', isSelf ? 'Suara pribadi (Shopee Affiliate Studio)' : `Suara berizin: ${form.permissionNote.trim()}`);
-        formData.append('files', form.file);
-
-        const response = await fetch('https://api.elevenlabs.io/v1/voices/add', {
-          method: 'POST',
-          headers: { 'xi-api-key': apiKey },
-          body: formData
-        });
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(`HTTP ${response.status} — ${errText.slice(0, 120)}`);
-        }
-        const data = await response.json();
-        if (!data.voice_id) throw new Error('ElevenLabs tidak mengembalikan voice_id.');
-
-        const entry = {
-          voiceId: data.voice_id,
-          name,
-          permissionNote: isSelf ? 'Suara sendiri' : form.permissionNote.trim(),
-          createdAt: new Date().toLocaleDateString('id-ID')
-        };
-
-        if (isSelf) {
-          state.clonedVoicesSelf.push(entry);
-          localStorage.setItem('clonedVoicesSelf', JSON.stringify(state.clonedVoicesSelf));
-          if (state.cloneSelfForm.previewUrl) URL.revokeObjectURL(state.cloneSelfForm.previewUrl);
-          state.cloneSelfForm = { name: '', file: null, previewUrl: null, agreed: false };
-        } else {
-          state.clonedVoicesOthers.push(entry);
-          localStorage.setItem('clonedVoicesOthers', JSON.stringify(state.clonedVoicesOthers));
-          if (state.cloneOtherForm.previewUrl) URL.revokeObjectURL(state.cloneOtherForm.previewUrl);
-          state.cloneOtherForm = { ownerName: '', permissionNote: '', file: null, previewUrl: null, agreed: false };
-        }
-        showToast(`Suara cloning "${name}" berhasil disimpan!`);
-      } catch (err) {
-        state.lastError = err.message;
-        showToast(`Gagal membuat voice cloning: ${err.message}`, 'error');
-      } finally {
-        if (isSelf) state.isCloningSelf = false;
-        else state.isCloningOther = false;
-        render();
-      }
-    }
-
-    async function handleDeleteClone(type, voiceId) {
-      const list = type === 'self' ? state.clonedVoicesSelf : state.clonedVoicesOthers;
-      const target = list.find((v) => v.voiceId === voiceId);
-      if (!target) return;
-      if (!confirm(`Yakin ingin menghapus suara cloning "${target.name}" dari ElevenLabs dan browser ini?`)) return;
-
-      const apiKey = state.elevenLabsApiKey.trim();
-      if (apiKey) {
-        try {
-          await fetch(`https://api.elevenlabs.io/v1/voices/${encodeURIComponent(voiceId)}`, {
-            method: 'DELETE',
-            headers: { 'xi-api-key': apiKey }
-          });
-        } catch (err) {
-          showToast(`Peringatan: gagal menghapus di ElevenLabs (${err.message}), menghapus dari browser.`, 'error');
-        }
-      }
-
-      if (type === 'self') {
-        state.clonedVoicesSelf = state.clonedVoicesSelf.filter((v) => v.voiceId !== voiceId);
-        localStorage.setItem('clonedVoicesSelf', JSON.stringify(state.clonedVoicesSelf));
-      } else {
-        state.clonedVoicesOthers = state.clonedVoicesOthers.filter((v) => v.voiceId !== voiceId);
-        localStorage.setItem('clonedVoicesOthers', JSON.stringify(state.clonedVoicesOthers));
-      }
-      if (state.voVoiceType === `clone:${voiceId}`) state.voVoiceType = 'dewasa-perempuan';
-      showToast(`Suara cloning "${target.name}" telah dihapus.`);
-      render();
     }
 
     function renderCloning() {
@@ -1610,7 +1673,7 @@ Rasio Gambar: ${state.aspectRatio}`;
                 <div class="text-xs font-bold text-neutral-900 truncate">${escapeHtml(item.name)}</div>
                 <div class="text-[11px] text-neutral-500 truncate">ID: ${escapeHtml(item.voiceId)} • ${escapeHtml(item.permissionNote)}</div>
               </div>
-              <button data-del-clone-type="${type}" data-del-clone-id="${escapeHtml(item.voiceId)}" class="del-clone-btn shrink-0 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1">
+              <button data-del-clone-type="${type}" data-del-clone-id="${escapeHtml(item.voiceId)}" type="button" class="del-clone-btn shrink-0 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
               </button>
             </div>
@@ -1619,8 +1682,8 @@ Rasio Gambar: ${state.aspectRatio}`;
       return `
         <div class="space-y-6">
           <div>
-            <h2 class="text-2xl font-extrabold text-neutral-900">Suara Cloning (ElevenLabs)</h2>
-            <p class="text-sm text-neutral-500">Kloning suara untuk dipakai langsung di menu Voice Over Generator.</p>
+            <h2 class="text-2xl font-extrabold text-neutral-900">Suara Cloning (Fish Audio)</h2>
+            <p class="text-sm text-neutral-500">Kloning suara dengan Fish Audio untuk dipakai langsung di menu Voice Over Generator.</p>
           </div>
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
             <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
@@ -1630,7 +1693,6 @@ Rasio Gambar: ${state.aspectRatio}`;
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Bagian 1: Suara Cloning Saya -->
             <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
               <h3 class="font-bold text-neutral-900 flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-orange-500"></i> Bagian 1 — Suara Cloning Saya</h3>
               <div>
@@ -1648,7 +1710,7 @@ Rasio Gambar: ${state.aspectRatio}`;
               </label>
               <button id="btn-save-clone-self" type="button" ${state.isCloningSelf ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 disabled:opacity-50">
                 <i data-lucide="${state.isCloningSelf ? 'loader-2' : 'save'}" class="w-4 h-4 ${state.isCloningSelf ? 'animate-spin' : ''}"></i>
-                ${state.isCloningSelf ? 'Mengirim ke ElevenLabs...' : 'Simpan Suara Cloning'}
+                ${state.isCloningSelf ? 'Mengirim ke Fish Audio...' : 'Simpan Suara Cloning'}
               </button>
               <div class="pt-3 border-t border-neutral-200">
                 <h4 class="text-xs font-bold text-neutral-500 uppercase tracking-wider">Daftar Suara Saya</h4>
@@ -1656,7 +1718,6 @@ Rasio Gambar: ${state.aspectRatio}`;
               </div>
             </div>
 
-            <!-- Bagian 2: Suara Cloning Orang Lain (Berizin) -->
             <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
               <h3 class="font-bold text-neutral-900 flex items-center gap-2"><i data-lucide="file-check-2" class="w-4 h-4 text-orange-500"></i> Bagian 2 — Suara Cloning Orang Lain (Berizin)</h3>
               <div>
@@ -1678,7 +1739,7 @@ Rasio Gambar: ${state.aspectRatio}`;
               </label>
               <button id="btn-save-clone-other" type="button" ${otherSaveDisabled ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-neutral-900 hover:bg-black text-white text-xs font-extrabold flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
                 <i data-lucide="${state.isCloningOther ? 'loader-2' : 'save'}" class="w-4 h-4 ${state.isCloningOther ? 'animate-spin' : ''}"></i>
-                ${state.isCloningOther ? 'Mengirim ke ElevenLabs...' : 'Simpan Suara Cloning'}
+                ${state.isCloningOther ? 'Mengirim ke Fish Audio...' : 'Simpan Suara Cloning'}
               </button>
               <div class="pt-3 border-t border-neutral-200">
                 <h4 class="text-xs font-bold text-neutral-500 uppercase tracking-wider">Daftar Suara Orang Lain (Berizin)</h4>
@@ -1700,16 +1761,16 @@ Rasio Gambar: ${state.aspectRatio}`;
         <div class="space-y-6">
           <div>
             <h2 class="text-2xl font-extrabold text-neutral-900">Caption Generator</h2>
-            <p class="text-sm text-neutral-500">Gaya: <strong>${escapeHtml(state.captionStyle)}</strong></p>
+            <p class="text-sm text-neutral-500">Gaya: <strong>${state.captionStyle}</strong></p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             ${platforms.map((p) => `
               <div class="bg-white rounded-2xl p-5 border-t-4 ${p.color} border-x border-b border-neutral-200 shadow-sm flex flex-col justify-between space-y-4">
                 <div>
                   <h3 class="font-bold text-neutral-900 mb-3">${p.title}</h3>
-                  <p class="text-xs text-neutral-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(state.results.captions[p.key] || 'Belum ada caption. Klik GENERATE ALL di Beranda.')}</p>
+                  <p class="text-xs text-neutral-700 whitespace-pre-wrap leading-relaxed">${escapeHtml((state.results.captions && state.results.captions[p.key]) || 'Belum ada caption. Klik GENERATE ALL di Beranda.')}</p>
                 </div>
-                <button data-copy-caption="${p.key}" class="copy-caption-btn w-full py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <button data-cap-key="${p.key}" type="button" class="copy-cap-btn w-full py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center justify-center gap-1.5">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Caption ${p.title}
                 </button>
               </div>
@@ -1720,9 +1781,10 @@ Rasio Gambar: ${state.aspectRatio}`;
     }
 
     function renderHashtag() {
+      const formattedLine = state.results.hashtags.join(' ');
       return `
         <div class="space-y-6">
-          <h2 class="text-2xl font-extrabold text-neutral-900">Hashtag Generator (10 Tag Relevan)</h2>
+          <h2 class="text-2xl font-extrabold text-neutral-900">Hashtag Generator (10–15 Tag Relevan)</h2>
           <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-5">
             <div class="flex flex-wrap gap-2">
               ${state.results.hashtags.length > 0
@@ -1730,8 +1792,9 @@ Rasio Gambar: ${state.aspectRatio}`;
                 : '<p class="text-sm text-neutral-500">Belum ada hashtag. Klik GENERATE ALL di Beranda.</p>'}
             </div>
             ${state.results.hashtags.length > 0 ? `
-              <button id="btn-copy-hashtags" class="px-5 py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center gap-2">
-                <i data-lucide="copy" class="w-4 h-4"></i> Salin Semua 10 Hashtag
+              <div class="p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-mono text-neutral-800 break-words">${escapeHtml(formattedLine)}</div>
+              <button id="btn-copy-hashtags" type="button" class="px-5 py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center gap-2">
+                <i data-lucide="copy" class="w-4 h-4"></i> Salin Hashtag
               </button>
             ` : ''}
           </div>
@@ -1743,26 +1806,28 @@ Rasio Gambar: ${state.aspectRatio}`;
       return `
         <div class="space-y-6">
           <h2 class="text-2xl font-extrabold text-neutral-900">Galeri Hasil AI</h2>
-          ${state.gallery.length === 0
-            ? `
-              <div class="bg-white rounded-2xl p-12 text-center border border-neutral-200">
-                <i data-lucide="images" class="w-12 h-12 text-neutral-300 mx-auto mb-3"></i>
-                <p class="text-sm text-neutral-600">Gambar hasil generate AI akan otomatis tersimpan di sini.</p>
-              </div>
-            `
-            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.gallery.map((item, idx) => `
-              <div class="bg-white rounded-2xl p-3 border border-neutral-200 shadow-sm space-y-3">
-                <img src="${item.imageUrl}" alt="${escapeHtml(item.title)}" class="w-full h-56 object-cover rounded-xl bg-neutral-100" />
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-neutral-800 truncate">${escapeHtml(item.title)}</span>
-                  <span class="text-[10px] text-neutral-400">${escapeHtml(item.ratio)}</span>
+          ${state.gallery.length === 0 ? `
+            <div class="bg-white rounded-2xl p-12 text-center border border-neutral-200">
+              <i data-lucide="images" class="w-12 h-12 text-neutral-300 mx-auto mb-3"></i>
+              <p class="text-sm text-neutral-600">Gambar hasil generate AI akan otomatis tersimpan di sini.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.gallery.map((item) => `
+                <div class="bg-white rounded-2xl p-3 border border-neutral-200 shadow-sm space-y-3">
+                  <img src="${item.imageUrl}" alt="${escapeHtml(item.title)}" class="w-full h-56 object-cover rounded-xl bg-neutral-100" />
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-neutral-800 truncate">${escapeHtml(item.title)}</span>
+                    <span class="text-[10px] text-neutral-400">${item.ratio}</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <button data-dl-url="${item.imageUrl}" data-dl-name="${escapeHtml(item.title.replace(/\s+/g, '-'))}" data-dl-fmt="png" type="button" class="dl-img-btn flex-1 py-1.5 rounded-lg bg-neutral-900 text-white text-xs font-bold">PNG</button>
+                    <button data-dl-url="${item.imageUrl}" data-dl-name="${escapeHtml(item.title.replace(/\s+/g, '-'))}" data-dl-fmt="jpg" type="button" class="dl-img-btn flex-1 py-1.5 rounded-lg border border-neutral-300 text-xs font-bold">JPG</button>
+                  </div>
                 </div>
-                <div class="flex gap-2">
-                  <button data-gal-idx="${idx}" data-gal-fmt="png" class="dl-gal-btn flex-1 py-1.5 rounded-lg bg-neutral-900 text-white text-xs font-bold">PNG</button>
-                  <button data-gal-idx="${idx}" data-gal-fmt="jpg" class="dl-gal-btn flex-1 py-1.5 rounded-lg border border-neutral-300 text-xs font-bold">JPG</button>
-                </div>
-              </div>
-            `).join('')}</div>`}
+              `).join('')}
+            </div>
+          `}
         </div>
       `;
     }
@@ -1771,58 +1836,60 @@ Rasio Gambar: ${state.aspectRatio}`;
       return `
         <div class="space-y-6">
           <h2 class="text-2xl font-extrabold text-neutral-900">Pengaturan API &amp; Database SQL</h2>
-          <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
-            <h3 class="font-bold text-neutral-900 flex items-center gap-2">
-              <i data-lucide="settings" class="w-4 h-4 text-orange-500"></i> Konfigurasi Provider AI
-            </h3>
-            <p class="text-xs text-neutral-500">
-              Kolom Gemini API Key sengaja dikosongkan dan tidak disimpan di dalam kode. Masukkan kunci API Anda sendiri saat ingin menggunakan fitur AI secara langsung di browser, atau gunakan backend aman untuk produksi.
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold mb-1">Gemini API Key</label>
-                <input id="input-api-key" type="password" value="${escapeHtml(state.customApiKey)}" placeholder="Kosong — masukkan API Key Anda jika diperlukan" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-                <div class="flex flex-wrap gap-2 mt-2.5">
-                  <button id="btn-save-api-key" type="button" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan API Key
-                  </button>
-                  <button id="btn-delete-api-key" type="button" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus API Key
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">ElevenLabs API Key (Untuk Suara Cloning)</label>
-                <input id="input-elevenlabs-key" type="password" value="${escapeHtml(state.elevenLabsApiKey)}" placeholder="Kosong — masukkan ElevenLabs API Key Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-                <div class="flex flex-wrap gap-2 mt-2.5">
-                  <button id="btn-save-elevenlabs-key" type="button" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan ElevenLabs Key
-                  </button>
-                  <button id="btn-delete-elevenlabs-key" type="button" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Key
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">Model AI Image Generation</label>
-                <select id="select-image-provider" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm">
-                  <option value="gemini-3.1-flash-image" ${state.imageProvider === 'gemini-3.1-flash-image' ? 'selected' : ''}>Gemini 3.1 Flash Image (Referensi Gambar)</option>
-                </select>
+          <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-5">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Gemini API Key (Tersimpan di localStorage browser)</label>
+              <input id="input-api-key" type="password" value="${escapeHtml(state.customApiKey)}" placeholder="Kosong — masukkan Gemini API Key Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <div class="flex flex-wrap gap-2 mt-2.5">
+                <button id="btn-save-api-key" type="button" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan API Key
+                </button>
+                <button id="btn-delete-api-key" type="button" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus API Key
+                </button>
               </div>
             </div>
-            ${state.lastError ? `
-              <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                <strong>Log Error Terakhir:</strong> ${escapeHtml(state.lastError)}
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Fish Audio API Key (Untuk Suara Cloning)</label>
+              <input id="input-fishaudio-key" type="password" value="${escapeHtml(state.fishAudioApiKey)}" placeholder="Kosong — masukkan Fish Audio API Key Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <div class="flex flex-wrap gap-2 mt-2.5">
+                <button id="btn-save-fishaudio-key" type="button" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Fish Audio Key
+                </button>
+                <button id="btn-delete-fishaudio-key" type="button" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Key
+                </button>
               </div>
-            ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-neutral-100">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor WhatsApp Penjual (Opsional — Panel 4 Storyboard)</label>
+                <input id="input-seller-wa" type="text" value="${escapeHtml(state.sellerWhatsapp)}" placeholder="Kosongkan jika tidak ingin ditampilkan" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Email Penjual (Opsional — Panel 4 Storyboard)</label>
+                <input id="input-seller-email" type="email" value="${escapeHtml(state.sellerEmail)}" placeholder="Kosongkan jika tidak ingin ditampilkan" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Model AI Image Generation</label>
+              <select id="select-image-provider" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm">
+                <option value="gemini-3.1-flash-image" ${state.imageProvider === 'gemini-3.1-flash-image' ? 'selected' : ''}>Gemini 3.1 Flash Image (Referensi Gambar)</option>
+              </select>
+            </div>
+
+            ${state.lastError ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"><strong>Log Error Terakhir:</strong> ${escapeHtml(state.lastError)}</div>` : ''}
           </div>
 
           <div class="bg-neutral-900 text-neutral-100 rounded-2xl p-6 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="font-bold flex items-center gap-2 text-orange-400">
-                <i data-lucide="database" class="w-4 h-4"></i> Skema Database SQL (Siap Simpan)
+                <i data-lucide="database" class="w-4 h-4"></i> Skema Database SQL
               </h3>
-              <button id="btn-copy-sql" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-bold flex items-center gap-1.5">
+              <button id="btn-copy-sql" type="button" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin SQL
               </button>
             </div>
@@ -1832,42 +1899,55 @@ Rasio Gambar: ${state.aspectRatio}`;
       `;
     }
 
-    function bindPageEvents() {
+    // =========================================================
+    // 8. BINDING EVENT & RENDER UTAMA
+    // =========================================================
+    function bindEvents() {
+      // Navigasi
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeMenu = btn.dataset.nav;
+          if (window.innerWidth < 768) {
+            document.getElementById('sidebar').classList.add('hidden');
+          }
+          render();
+        });
+      });
+
       // Beranda
-      const dropzone = document.getElementById('dropzone');
-      const fileInput = document.getElementById('file-input');
-      if (dropzone && fileInput) {
-        dropzone.addEventListener('click', () => fileInput.click());
-        dropzone.addEventListener('dragover', (e) => e.preventDefault());
-        dropzone.addEventListener('drop', (e) => {
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('global-file-input');
+      if (dropZone) {
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => e.preventDefault());
+        dropZone.addEventListener('drop', (e) => {
           e.preventDefault();
-          processUploadedFile(e.dataTransfer.files?.[0]);
+          processProductFile(e.dataTransfer.files && e.dataTransfer.files[0]);
         });
       }
-      if (fileInput) {
-        fileInput.addEventListener('change', (e) => processUploadedFile(e.target.files?.[0]));
-      }
-      const btnReplace = document.getElementById('btn-replace-img');
-      if (btnReplace && fileInput) btnReplace.addEventListener('click', () => fileInput.click());
-      const btnRemove = document.getElementById('btn-remove-img');
-      if (btnRemove) btnRemove.addEventListener('click', () => {
+      const btnChangeImg = document.getElementById('btn-change-img');
+      if (btnChangeImg) btnChangeImg.addEventListener('click', () => fileInput.click());
+      const btnRemoveImg = document.getElementById('btn-remove-img');
+      if (btnRemoveImg) btnRemoveImg.addEventListener('click', () => {
         state.productImage = null;
-        state.scanPriceNote = '';
-        state.scanError = '';
+        state.priceNotReadableNote = '';
         render();
       });
-      const btnScanProduct = document.getElementById('btn-scan-product');
-      if (btnScanProduct) btnScanProduct.addEventListener('click', scanProductImage);
+      const btnScan = document.getElementById('btn-scan-product');
+      if (btnScan) btnScan.addEventListener('click', handleScanProduct);
 
-      const bindInput = (id, key) => {
+      const bindInput = (id, field) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('input', (e) => { state.productInfo[key] = e.target.value; });
+        if (el) el.addEventListener('input', (e) => {
+          state.productInfo[field] = e.target.value;
+          if (field === 'price' && e.target.value.trim()) state.priceNotReadableNote = '';
+        });
       };
-      bindInput('input-name', 'name');
-      bindInput('input-price', 'price');
-      bindInput('input-target', 'targetAudience');
-      bindInput('input-benefits', 'benefits');
-      bindInput('input-promo', 'promo');
+      bindInput('inp-prod-name', 'name');
+      bindInput('inp-prod-price', 'price');
+      bindInput('inp-prod-target', 'targetAudience');
+      bindInput('inp-prod-benefits', 'benefits');
+      bindInput('inp-prod-promo', 'promo');
 
       document.querySelectorAll('.sb-type-btn').forEach((btn) => {
         btn.addEventListener('click', () => { state.storyboardType = btn.dataset.sbType; render(); });
@@ -1875,135 +1955,111 @@ Rasio Gambar: ${state.aspectRatio}`;
       document.querySelectorAll('.ratio-btn').forEach((btn) => {
         btn.addEventListener('click', () => { state.aspectRatio = btn.dataset.ratio; render(); });
       });
-      document.querySelectorAll('.duration-btn').forEach((btn) => {
-        btn.addEventListener('click', () => { state.voDuration = Number(btn.dataset.duration); render(); });
+      document.querySelectorAll('.dur-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { state.voDuration = parseInt(btn.dataset.dur, 10); render(); });
       });
-      const selVO = document.getElementById('select-vo-style');
-      if (selVO) selVO.addEventListener('change', (e) => { state.voStyle = e.target.value; });
-      const selCap = document.getElementById('select-caption-style');
-      if (selCap) selCap.addEventListener('change', (e) => { state.captionStyle = e.target.value; });
+      const selVoStyle = document.getElementById('sel-vo-style');
+      if (selVoStyle) selVoStyle.addEventListener('change', (e) => { state.voStyle = e.target.value; });
+      const selCapStyle = document.getElementById('sel-caption-style');
+      if (selCapStyle) selCapStyle.addEventListener('change', (e) => { state.captionStyle = e.target.value; });
       const btnGenAll = document.getElementById('btn-generate-all');
-      if (btnGenAll) btnGenAll.addEventListener('click', generateAllContent);
+      if (btnGenAll) btnGenAll.addEventListener('click', handleGenerateAll);
 
       // Storyboard
+      const btnGenGrid = document.getElementById('btn-gen-grid-sb');
+      if (btnGenGrid) btnGenGrid.addEventListener('click', generate4PanelGridStoryboard);
+      const btnDlGrid = document.getElementById('btn-dl-grid-sb');
+      if (btnDlGrid) btnDlGrid.addEventListener('click', () => {
+        if (!state.gridStoryboardUrl) return;
+        const a = document.createElement('a');
+        a.href = state.gridStoryboardUrl;
+        const slug = (state.productInfo.name || 'storyboard').toLowerCase().replace(/\s+/g, '-');
+        a.download = `storyboard-4panel-${slug}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Storyboard 4 Panel berhasil diunduh sebagai PNG!');
+      });
+      const btnDlZip = document.getElementById('btn-dl-zip');
+      if (btnDlZip) btnDlZip.addEventListener('click', downloadAllAsZip);
       const btnBackHome = document.getElementById('btn-back-home');
       if (btnBackHome) btnBackHome.addEventListener('click', () => { state.activeMenu = 'beranda'; render(); });
-      const btnZip = document.getElementById('btn-download-zip');
-      if (btnZip) btnZip.addEventListener('click', downloadAllAsZip);
-      const btnRegenAll = document.getElementById('btn-regen-all');
-      if (btnRegenAll) btnRegenAll.addEventListener('click', generateAllContent);
 
       document.querySelectorAll('.gen-scene-btn').forEach((btn) => {
-        btn.addEventListener('click', () => generateSceneImage(Number(btn.dataset.genScene)));
+        btn.addEventListener('click', () => generateSceneImage(parseInt(btn.dataset.genScene, 10)));
       });
-      document.querySelectorAll('.dl-scene-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const s = state.results.scenes[Number(btn.dataset.dlScene)];
-          if (s && s.imageUrl) downloadImageAsFormat(s.imageUrl, `scene-${s.sceneNumber}`, btn.dataset.dlFmt);
-        });
+      document.querySelectorAll('.dl-img-btn').forEach((btn) => {
+        btn.addEventListener('click', () => downloadImageAsFormat(btn.dataset.dlUrl, btn.dataset.dlName, btn.dataset.dlFmt));
       });
       document.querySelectorAll('.edit-prompt-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.editPrompt);
+          const idx = parseInt(btn.dataset.editPrompt, 10);
           state.editingPromptSceneIdx = idx;
           document.getElementById('prompt-modal-title').textContent = `Edit Prompt Gambar (Scene ${state.results.scenes[idx].sceneNumber})`;
           document.getElementById('prompt-modal-textarea').value = state.results.scenes[idx].imagePrompt;
-          const modal = document.getElementById('prompt-modal');
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
+          document.getElementById('prompt-modal').classList.remove('hidden');
         });
       });
 
       // Voice Over
-      const btnEditVO = document.getElementById('btn-edit-vo');
-      if (btnEditVO) {
-        btnEditVO.addEventListener('click', () => {
-          if (state.isEditingVO) {
-            const ta = document.getElementById('vo-textarea');
-            if (ta) state.results.voScript = ta.value;
-            state.isEditingVO = false;
-            showToast('Naskah Voice Over disimpan!');
-          } else {
-            state.editedVO = state.results.voScript;
-            state.isEditingVO = true;
-          }
-          render();
-        });
-      }
-      const btnCopyVO = document.getElementById('btn-copy-vo');
-      if (btnCopyVO) btnCopyVO.addEventListener('click', () => copyText(state.results.voScript));
-
-      const selVoiceType = document.getElementById('select-vo-voice-type');
-      if (selVoiceType) {
-        selVoiceType.addEventListener('change', (e) => {
-          state.voVoiceType = e.target.value;
-          render();
-        });
-      }
-      const selVoEmotion = document.getElementById('select-vo-emotion');
-      if (selVoEmotion) {
-        selVoEmotion.addEventListener('change', (e) => {
-          state.voEmotion = e.target.value;
-          render();
-        });
-      }
-      document.querySelectorAll('.vo-level-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.voEmotionLevel = btn.dataset.voLevel;
-          render();
-        });
-      });
-      const applyAudioSpeed = () => {
+      const selVoice = document.getElementById('sel-vo-voice');
+      if (selVoice) selVoice.addEventListener('change', (e) => { state.voVoiceType = e.target.value; });
+      const selEmotion = document.getElementById('sel-vo-emotion');
+      if (selEmotion) selEmotion.addEventListener('change', (e) => { state.voEmotion = e.target.value; });
+      const selLevel = document.getElementById('sel-vo-level');
+      if (selLevel) selLevel.addEventListener('change', (e) => { state.voEmotionLevel = e.target.value; });
+      const selSpeed = document.getElementById('sel-vo-speed');
+      if (selSpeed) selSpeed.addEventListener('change', (e) => {
+        state.voSpeed = e.target.value;
         const player = document.getElementById('vo-audio-player');
         if (player) {
           player.preservesPitch = true;
-          player.mozPreservesPitch = true;
-          player.webkitPreservesPitch = true;
           player.playbackRate = parseFloat(state.voSpeed) || 1.0;
         }
-      };
-      document.querySelectorAll('.vo-speed-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.voSpeed = btn.dataset.voSpeed;
-          applyAudioSpeed();
-          render();
-        });
       });
-      applyAudioSpeed();
-      const btnGenVOAudio = document.getElementById('btn-gen-vo-audio');
-      if (btnGenVOAudio) btnGenVOAudio.addEventListener('click', generateVoiceOverAudio);
-
-      const btnPlayVO = document.getElementById('btn-play-vo-audio');
-      if (btnPlayVO) {
-        btnPlayVO.addEventListener('click', () => {
-          const player = document.getElementById('vo-audio-player');
-          if (player) {
-            applyAudioSpeed();
-            player.play();
-          }
-        });
-      }
-      const btnDlVO = document.getElementById('btn-dl-vo-mp3');
-      if (btnDlVO) {
-        btnDlVO.addEventListener('click', () => {
-          if (!state.voAudioUrl) return;
-          const a = document.createElement('a');
-          a.href = state.voAudioUrl;
-          const slug = (state.productInfo.name || 'voice-over').toLowerCase().replace(/\s+/g, '-');
-          a.download = `${slug}-${state.voVoiceType}.mp3`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          showToast('Audio Voice Over berhasil diunduh!');
-        });
-      }
-
-      // Caption
-      document.querySelectorAll('.copy-caption-btn').forEach((btn) => {
-        btn.addEventListener('click', () => copyText(state.results.captions[btn.dataset.copyCaption] || ''));
+      const btnGenAudio = document.getElementById('btn-gen-vo-audio');
+      if (btnGenAudio) btnGenAudio.addEventListener('click', handleGenerateVOAudio);
+      const btnPlayVo = document.getElementById('btn-play-vo');
+      if (btnPlayVo) btnPlayVo.addEventListener('click', () => {
+        const player = document.getElementById('vo-audio-player');
+        if (player) {
+          player.preservesPitch = true;
+          player.playbackRate = parseFloat(state.voSpeed) || 1.0;
+          player.play();
+        }
       });
+      const btnDlMp3 = document.getElementById('btn-dl-vo-mp3');
+      if (btnDlMp3) btnDlMp3.addEventListener('click', () => {
+        if (!state.voAudioUrl) return;
+        const a = document.createElement('a');
+        a.href = state.voAudioUrl;
+        a.download = `voice-over-${(state.productInfo.name || 'shopee').toLowerCase().replace(/\s+/g, '-')}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Audio Voice Over diunduh!');
+      });
+      const voPlayer = document.getElementById('vo-audio-player');
+      if (voPlayer) {
+        voPlayer.preservesPitch = true;
+        voPlayer.playbackRate = parseFloat(state.voSpeed) || 1.0;
+      }
+      const btnEditVO = document.getElementById('btn-edit-vo');
+      if (btnEditVO) btnEditVO.addEventListener('click', () => {
+        if (state.isEditingVO) {
+          const ta = document.getElementById('vo-edit-textarea');
+          if (ta) state.results.voScript = ta.value;
+          state.isEditingVO = false;
+          showToast('Naskah Voice Over disimpan!');
+        } else {
+          state.isEditingVO = true;
+        }
+        render();
+      });
+      const btnCopyVO = document.getElementById('btn-copy-vo');
+      if (btnCopyVO) btnCopyVO.addEventListener('click', () => copyText(state.results.voScript || '', 'Naskah Voice Over'));
 
-      // Suara Cloning Events
+      // Suara Cloning
       const csName = document.getElementById('clone-self-name');
       if (csName) csName.addEventListener('input', (e) => { state.cloneSelfForm.name = e.target.value; });
       const csFile = document.getElementById('clone-self-file');
@@ -2051,94 +2107,69 @@ Rasio Gambar: ${state.aspectRatio}`;
         btn.addEventListener('click', () => handleDeleteClone(btn.dataset.delCloneType, btn.dataset.delCloneId));
       });
 
-      // Hashtag
-      const btnCopyHash = document.getElementById('btn-copy-hashtags');
-      if (btnCopyHash) btnCopyHash.addEventListener('click', () => copyText(state.results.hashtags.join(' ')));
+      // Caption & Hashtag
+      document.querySelectorAll('.copy-cap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => copyText((state.results.captions && state.results.captions[btn.dataset.capKey]) || '', `Caption ${btn.dataset.capKey}`));
+      });
+      const btnCopyTags = document.getElementById('btn-copy-hashtags');
+      if (btnCopyTags) btnCopyTags.addEventListener('click', () => copyText(state.results.hashtags.join(' '), 'Hashtag'));
 
-      // Galeri
-      document.querySelectorAll('.dl-gal-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = state.gallery[Number(btn.dataset.galIdx)];
-          if (item) downloadImageAsFormat(item.imageUrl, item.title.replace(/\s+/g, '-'), btn.dataset.galFmt);
-        });
+      // Pengaturan API
+      const inputApiKey = document.getElementById('input-api-key');
+      if (inputApiKey) inputApiKey.addEventListener('input', (e) => { state.customApiKey = e.target.value; });
+      const btnSaveApi = document.getElementById('btn-save-api-key');
+      if (btnSaveApi) btnSaveApi.addEventListener('click', () => {
+        const val = (inputApiKey ? inputApiKey.value : state.customApiKey).trim();
+        state.customApiKey = val;
+        localStorage.setItem('geminiApiKey', val);
+        showToast('API Key tersimpan di perangkat ini');
+      });
+      const btnDelApi = document.getElementById('btn-delete-api-key');
+      if (btnDelApi) btnDelApi.addEventListener('click', () => {
+        state.customApiKey = '';
+        if (inputApiKey) inputApiKey.value = '';
+        localStorage.removeItem('geminiApiKey');
+        showToast('API Key berhasil dihapus dari perangkat ini.');
       });
 
-      // Pengaturan
-      const inputApiKey = document.getElementById('input-api-key');
-      if (inputApiKey) {
-        inputApiKey.addEventListener('input', (e) => {
-          state.customApiKey = e.target.value;
-          updateApiStatusUI();
-        });
-      }
-      const btnSaveApiKey = document.getElementById('btn-save-api-key');
-      if (btnSaveApiKey) {
-        btnSaveApiKey.addEventListener('click', () => {
-          const val = (inputApiKey ? inputApiKey.value : state.customApiKey).trim();
-          state.customApiKey = val;
-          try {
-            localStorage.setItem('geminiApiKey', val);
-          } catch (err) {
-            showToast('Gagal mengakses localStorage browser.', 'error');
-            return;
-          }
-          if (state.apiStatus === 'demo') state.apiStatus = 'ready';
-          updateApiStatusUI();
-          showToast('API Key tersimpan di perangkat ini');
-        });
-      }
-      const btnDeleteApiKey = document.getElementById('btn-delete-api-key');
-      if (btnDeleteApiKey) {
-        btnDeleteApiKey.addEventListener('click', () => {
-          state.customApiKey = '';
-          if (inputApiKey) inputApiKey.value = '';
-          try {
-            localStorage.removeItem('geminiApiKey');
-          } catch (err) {
-            showToast('Gagal menghapus dari localStorage browser.', 'error');
-            return;
-          }
-          updateApiStatusUI();
-          showToast('API Key berhasil dihapus dari perangkat ini.');
-        });
-      }
-      const inputElevenKey = document.getElementById('input-elevenlabs-key');
-      if (inputElevenKey) {
-        inputElevenKey.addEventListener('input', (e) => { state.elevenLabsApiKey = e.target.value; });
-      }
-      const btnSaveEleven = document.getElementById('btn-save-elevenlabs-key');
-      if (btnSaveEleven) {
-        btnSaveEleven.addEventListener('click', () => {
-          const val = (inputElevenKey ? inputElevenKey.value : state.elevenLabsApiKey).trim();
-          state.elevenLabsApiKey = val;
-          try { localStorage.setItem('elevenLabsApiKey', val); } catch (err) {
-            showToast('Gagal mengakses localStorage browser.', 'error');
-            return;
-          }
-          showToast('ElevenLabs API Key tersimpan di perangkat ini');
-        });
-      }
-      const btnDelEleven = document.getElementById('btn-delete-elevenlabs-key');
-      if (btnDelEleven) {
-        btnDelEleven.addEventListener('click', () => {
-          state.elevenLabsApiKey = '';
-          if (inputElevenKey) inputElevenKey.value = '';
-          try { localStorage.removeItem('elevenLabsApiKey'); } catch (err) {
-            showToast('Gagal menghapus dari localStorage browser.', 'error');
-            return;
-          }
-          showToast('ElevenLabs API Key berhasil dihapus dari perangkat ini.');
-        });
-      }
+      const inputFishKey = document.getElementById('input-fishaudio-key');
+      if (inputFishKey) inputFishKey.addEventListener('input', (e) => { state.fishAudioApiKey = e.target.value; });
+      const btnSaveFish = document.getElementById('btn-save-fishaudio-key');
+      if (btnSaveFish) btnSaveFish.addEventListener('click', () => {
+        const val = (inputFishKey ? inputFishKey.value : state.fishAudioApiKey).trim();
+        state.fishAudioApiKey = val;
+        localStorage.setItem('fishAudioApiKey', val);
+        showToast('Fish Audio API Key tersimpan di perangkat ini');
+      });
+      const btnDelFish = document.getElementById('btn-delete-fishaudio-key');
+      if (btnDelFish) btnDelFish.addEventListener('click', () => {
+        state.fishAudioApiKey = '';
+        if (inputFishKey) inputFishKey.value = '';
+        localStorage.removeItem('fishAudioApiKey');
+        showToast('Fish Audio API Key berhasil dihapus dari perangkat ini.');
+      });
+
+      const inputSellerWa = document.getElementById('input-seller-wa');
+      if (inputSellerWa) inputSellerWa.addEventListener('input', (e) => {
+        state.sellerWhatsapp = e.target.value;
+        localStorage.setItem('sellerWhatsapp', e.target.value);
+      });
+      const inputSellerEmail = document.getElementById('input-seller-email');
+      if (inputSellerEmail) inputSellerEmail.addEventListener('input', (e) => {
+        state.sellerEmail = e.target.value;
+        localStorage.setItem('sellerEmail', e.target.value);
+      });
       const selImgProv = document.getElementById('select-image-provider');
       if (selImgProv) selImgProv.addEventListener('change', (e) => { state.imageProvider = e.target.value; });
       const btnCopySQL = document.getElementById('btn-copy-sql');
-      if (btnCopySQL) btnCopySQL.addEventListener('click', () => copyText(DATABASE_SQL_SCHEMA));
+      if (btnCopySQL) btnCopySQL.addEventListener('click', () => copyText(DATABASE_SQL_SCHEMA, 'Skema SQL'));
     }
 
     function render() {
       renderNav();
-      updateApiStatusUI();
+      const demoBanner = document.getElementById('demo-banner');
+      if (state.results.isDemo) demoBanner.classList.remove('hidden');
+      else demoBanner.classList.add('hidden');
 
       const pageEl = document.getElementById('page-content');
       switch (state.activeMenu) {
@@ -2149,47 +2180,33 @@ Rasio Gambar: ${state.aspectRatio}`;
         case 'hashtag': pageEl.innerHTML = renderHashtag(); break;
         case 'galeri': pageEl.innerHTML = renderGaleri(); break;
         case 'pengaturan': pageEl.innerHTML = renderPengaturan(); break;
-        default: pageEl.innerHTML = renderBeranda(); break;
+        default: pageEl.innerHTML = renderBeranda();
       }
-
-      bindPageEvents();
-      if (window.lucide) lucide.createIcons();
+      lucide.createIcons();
+      bindEvents();
     }
 
-    // Event global untuk menu mobile & modal prompt
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-      const sidebar = document.getElementById('sidebar');
-      state.isMobileMenuOpen = !state.isMobileMenuOpen;
-      if (state.isMobileMenuOpen) {
-        sidebar.classList.remove('hidden');
-        sidebar.classList.add('flex');
-      } else {
-        sidebar.classList.add('hidden');
-        sidebar.classList.remove('flex');
-      }
+    // Inisialisasi Global
+    document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('hidden');
     });
-
+    document.getElementById('global-file-input').addEventListener('change', (e) => {
+      processProductFile(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
     document.getElementById('prompt-modal-cancel').addEventListener('click', () => {
-      const modal = document.getElementById('prompt-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
       state.editingPromptSceneIdx = null;
+      document.getElementById('prompt-modal').classList.add('hidden');
     });
-
     document.getElementById('prompt-modal-save').addEventListener('click', () => {
       const idx = state.editingPromptSceneIdx;
       const newPrompt = document.getElementById('prompt-modal-textarea').value;
-      const modal = document.getElementById('prompt-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('prompt-modal').classList.add('hidden');
       state.editingPromptSceneIdx = null;
-      if (idx !== null) {
-        generateSceneImage(idx, newPrompt);
-      }
+      if (idx !== null) generateSceneImage(idx, newPrompt);
     });
 
-    // Inisialisasi pertama
-    render();
+    window.addEventListener('DOMContentLoaded', render);
   </script>
 </body>
 </html>
