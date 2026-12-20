@@ -273,7 +273,12 @@ CREATE TABLE generated_contents (
       isScanningProduct: false,
       priceNotReadableNote: '',
       localOcrNote: '',
-      localVoPitch: 1.0,
+      localVoPitch: parseFloat(localStorage.getItem('voPitch') || '1.0'),
+      localVoGender: localStorage.getItem('voGender') || 'wanita',
+      localVoAge: localStorage.getItem('voAge') || 'dewasa',
+      localVoVoiceURI: localStorage.getItem('voVoiceURI') || '',
+      localAvailableVoices: [],
+      localMaleMissingMsg: '',
       productInfo: {
         name: '',
         price: '',
@@ -284,10 +289,10 @@ CREATE TABLE generated_contents (
       storyboardType: 'REVIEW PRODUK',
       voStyle: 'SPILL / REVIEW',
       voDuration: 30,
-      voVoiceType: 'dewasa-perempuan',
+      voVoiceType: localStorage.getItem('voVoiceType') || 'dewasa-perempuan',
       voEmotion: 'hangat-bersahabat',
       voEmotionLevel: 'sedang',
-      voSpeed: 1.0,
+      voSpeed: parseFloat(localStorage.getItem('voSpeed') || '1.0'),
       voAudioUrl: null,
       voAudioBlob: null,
       voAudioExt: 'wav',
@@ -867,6 +872,95 @@ Kembalikan JSON dengan field:
 
       const hashtags = normalizeHashtags([name, target, 'ShopeeAffiliate', 'RacunShopee', 'BelanjaOnline', 'RekomendasiShopee'], state.productInfo);
       return { captions, voScript, hashtags };
+    }
+
+    // =========================================================
+    // 6B. WEB SPEECH API HELPER (MODE TANPA API)
+    // =========================================================
+    function loadIndonesianVoices() {
+      if (!('speechSynthesis' in window)) {
+        state.localAvailableVoices = [];
+        return;
+      }
+      const all = window.speechSynthesis.getVoices() || [];
+      // Utamakan suara Bahasa Indonesia (id-ID / id)
+      const idVoices = all.filter((v) => {
+        const lang = (v.lang || '').toLowerCase();
+        return lang === 'id-id' || lang.startsWith('id-') || lang === 'id';
+      });
+      state.localAvailableVoices = idVoices;
+
+      // Pastikan voiceURI yang tersimpan masih ada
+      if (state.localVoVoiceURI && !idVoices.some((v) => v.voiceURI === state.localVoVoiceURI)) {
+        state.localVoVoiceURI = idVoices[0] ? idVoices[0].voiceURI : '';
+      } else if (!state.localVoVoiceURI && idVoices[0]) {
+        state.localVoVoiceURI = idVoices[0].voiceURI;
+      }
+    }
+
+    function isLikelyMaleVoice(voice) {
+      const n = (voice && voice.name ? voice.name : '').toLowerCase();
+      return /male|laki|pria|ardhi|budi|andi|dimas|indra|joko|raka|rizky|ardi|gadis/.test(n) && !/female|wanita|perempuan|gadis/.test(n);
+    }
+
+    function isLikelyFemaleVoice(voice) {
+      const n = (voice && voice.name ? voice.name : '').toLowerCase();
+      return /female|wanita|perempuan|gadis|siti|dewi|ayu|putri|rani|nina/.test(n);
+    }
+
+    function applyLocalGenderSelection(gender) {
+      state.localVoGender = gender;
+      localStorage.setItem('voGender', gender);
+      state.localMaleMissingMsg = '';
+      const voices = state.localAvailableVoices;
+
+      if (gender === 'laki') {
+        const maleVoice = voices.find((v) => isLikelyMaleVoice(v));
+        if (maleVoice) {
+          state.localVoVoiceURI = maleVoice.voiceURI;
+          localStorage.setItem('voVoiceURI', maleVoice.voiceURI);
+        } else {
+          state.localMaleMissingMsg = 'Suara laki-laki Bahasa Indonesia tidak tersedia di handphone/browser ini. Gunakan Mode AI untuk suara laki-laki.';
+        }
+      } else {
+        const femaleVoice = voices.find((v) => isLikelyFemaleVoice(v)) || voices[0];
+        if (femaleVoice) {
+          state.localVoVoiceURI = femaleVoice.voiceURI;
+          localStorage.setItem('voVoiceURI', femaleVoice.voiceURI);
+        }
+      }
+    }
+
+    function applyLocalAgePreset(age) {
+      state.localVoAge = age;
+      localStorage.setItem('voAge', age);
+      if (age === 'anak') {
+        state.localVoPitch = 1.4;
+        state.voSpeed = 1.2;
+      } else if (age === 'tua') {
+        state.localVoPitch = 0.7;
+        state.voSpeed = 0.8;
+      } else {
+        state.localVoPitch = 1.0;
+        state.voSpeed = 1.0;
+      }
+      localStorage.setItem('voPitch', String(state.localVoPitch));
+      localStorage.setItem('voSpeed', String(state.voSpeed));
+    }
+
+    function speakIndonesian(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser ini tidak mendukung Web Speech API.', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      const chosen = state.localAvailableVoices.find((v) => v.voiceURI === state.localVoVoiceURI) || state.localAvailableVoices[0];
+      if (chosen) utter.voice = chosen;
+      utter.rate = Number(state.voSpeed) || 1.0;
+      utter.pitch = Number(state.localVoPitch) || 1.0;
+      window.speechSynthesis.speak(utter);
     }
 
     async function handleGenerateAll() {
@@ -1694,10 +1788,49 @@ Rasio Gambar: ${state.aspectRatio}`;
 
             <div class="pt-4 border-t border-neutral-200 space-y-4">
               ${state.appMode === 'noapi' ? `
-                <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-3">
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-4">
                   <div class="text-xs text-sky-900 font-semibold">
-                    <strong>Mode Tanpa API (Web Speech API):</strong> Suara mengikuti bawaan handphone/browser Anda. Fitur cloning suara hanya tersedia di <strong>Mode AI</strong>.
+                    <strong>Mode Tanpa API (Web Speech API):</strong> Suara mengikuti bawaan handphone/browser Anda (diutamakan <strong>id-ID</strong> Bahasa Indonesia). Usia ditiru lewat nada dan kecepatan, bukan suara anak/orang tua sungguhan. Fitur cloning suara hanya tersedia di <strong>Mode AI</strong>.
                   </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-bold text-neutral-700 mb-1">Jenis Suara</label>
+                      <div class="flex gap-2">
+                        <button type="button" data-local-gender="wanita" class="local-gender-btn flex-1 py-2 rounded-xl border text-xs font-bold transition-all ${state.localVoGender === 'wanita' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-neutral-700 border-neutral-300'}">Wanita</button>
+                        <button type="button" data-local-gender="laki" class="local-gender-btn flex-1 py-2 rounded-xl border text-xs font-bold transition-all ${state.localVoGender === 'laki' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-neutral-700 border-neutral-300'}">Laki-laki</button>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-neutral-700 mb-1">Usia Suara</label>
+                      <div class="flex gap-1.5">
+                        <button type="button" data-local-age="anak" class="local-age-btn flex-1 py-2 rounded-xl border text-xs font-bold transition-all ${state.localVoAge === 'anak' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-neutral-700 border-neutral-300'}">Anak</button>
+                        <button type="button" data-local-age="dewasa" class="local-age-btn flex-1 py-2 rounded-xl border text-xs font-bold transition-all ${state.localVoAge === 'dewasa' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-neutral-700 border-neutral-300'}">Dewasa</button>
+                        <button type="button" data-local-age="tua" class="local-age-btn flex-1 py-2 rounded-xl border text-xs font-bold transition-all ${state.localVoAge === 'tua' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-neutral-700 border-neutral-300'}">Tua</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${state.localMaleMissingMsg ? `
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-semibold">
+                      ${escapeHtml(state.localMaleMissingMsg)}
+                    </div>
+                  ` : ''}
+
+                  <div>
+                    <label class="block text-xs font-bold text-neutral-700 mb-1">Pilihan Suara Perangkat (Bahasa Indonesia / id-ID)</label>
+                    <div class="flex flex-wrap gap-2">
+                      <select id="sel-local-voice" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-neutral-300 text-xs font-semibold bg-white">
+                        ${state.localAvailableVoices.length > 0
+                          ? state.localAvailableVoices.map((v) => `<option value="${escapeHtml(v.voiceURI)}" ${state.localVoVoiceURI === v.voiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')
+                          : '<option value="">Suara Bahasa Indonesia (id-ID) tidak ditemukan di perangkat ini</option>'}
+                      </select>
+                      <button id="btn-local-vo-sample" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-sky-300 text-sky-700 hover:bg-sky-100 text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Dengarkan Contoh
+                      </button>
+                    </div>
+                  </div>
+
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label class="block text-xs font-bold text-neutral-700 mb-1">Kecepatan Bicara</label>
@@ -2122,30 +2255,43 @@ Rasio Gambar: ${state.aspectRatio}`;
       if (btnCopyVO) btnCopyVO.addEventListener('click', () => copyText(state.results.voScript, 'Naskah Voice Over disalin!'));
 
       // Web Speech API (Mode Tanpa API)
+      document.querySelectorAll('.local-gender-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyLocalGenderSelection(btn.dataset.localGender);
+          render();
+        });
+      });
+      document.querySelectorAll('.local-age-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyLocalAgePreset(btn.dataset.localAge);
+          render();
+        });
+      });
+      const selLocalVoice = document.getElementById('sel-local-voice');
+      if (selLocalVoice) selLocalVoice.addEventListener('change', (e) => {
+        state.localVoVoiceURI = e.target.value;
+        localStorage.setItem('voVoiceURI', e.target.value);
+      });
+      const btnLocalSample = document.getElementById('btn-local-vo-sample');
+      if (btnLocalSample) btnLocalSample.addEventListener('click', () => {
+        speakIndonesian('Halo, ini adalah contoh suara Bahasa Indonesia untuk konten promosi Shopee Affiliate Anda.');
+      });
       const inpVoPitch = document.getElementById('inp-vo-pitch');
       if (inpVoPitch) inpVoPitch.addEventListener('input', (e) => {
         state.localVoPitch = parseFloat(e.target.value);
+        localStorage.setItem('voPitch', String(state.localVoPitch));
         const lbl = document.getElementById('vo-pitch-label');
         if (lbl) lbl.textContent = state.localVoPitch;
       });
       const btnLocalPlay = document.getElementById('btn-local-vo-play');
       if (btnLocalPlay) btnLocalPlay.addEventListener('click', () => {
-        if (!('speechSynthesis' in window)) {
-          showToast('Browser ini tidak mendukung Web Speech API.', 'error');
-          return;
-        }
         const text = (state.results.voScript || '').trim();
         if (!text) {
           showToast('Belum ada naskah Voice Over.', 'error');
           return;
         }
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'id-ID';
-        utter.rate = Number(state.voSpeed) || 1.0;
-        utter.pitch = Number(state.localVoPitch) || 1.0;
-        window.speechSynthesis.speak(utter);
-        showToast('Memutar suara bawaan browser...');
+        speakIndonesian(text);
+        showToast('Memutar suara Bahasa Indonesia (id-ID)...');
       });
       const btnLocalStop = document.getElementById('btn-local-vo-stop');
       if (btnLocalStop) btnLocalStop.addEventListener('click', () => {
@@ -2153,7 +2299,11 @@ Rasio Gambar: ${state.aspectRatio}`;
       });
 
       const selVoVoice = document.getElementById('sel-vo-voice');
-      if (selVoVoice) selVoVoice.addEventListener('change', (e) => { state.voVoiceType = e.target.value; render(); });
+      if (selVoVoice) selVoVoice.addEventListener('change', (e) => {
+        state.voVoiceType = e.target.value;
+        localStorage.setItem('voVoiceType', e.target.value);
+        render();
+      });
       const selVoEmotion = document.getElementById('sel-vo-emotion');
       if (selVoEmotion) selVoEmotion.addEventListener('change', (e) => { state.voEmotion = e.target.value; });
       document.querySelectorAll('.emolevel-btn').forEach((btn) => {
@@ -2167,7 +2317,11 @@ Rasio Gambar: ${state.aspectRatio}`;
         }
       };
       const selVoSpeed = document.getElementById('sel-vo-speed');
-      if (selVoSpeed) selVoSpeed.addEventListener('change', (e) => { state.voSpeed = parseFloat(e.target.value); applySpeed(); });
+      if (selVoSpeed) selVoSpeed.addEventListener('change', (e) => {
+        state.voSpeed = parseFloat(e.target.value);
+        localStorage.setItem('voSpeed', String(state.voSpeed));
+        applySpeed();
+      });
       const btnGenVOAudio = document.getElementById('btn-gen-vo-audio');
       if (btnGenVOAudio) btnGenVOAudio.addEventListener('click', handleGenerateVOAudio);
       const btnPlayVO = document.getElementById('btn-play-vo');
@@ -2385,6 +2539,13 @@ Rasio Gambar: ${state.aspectRatio}`;
     });
 
     // Inisialisasi awal
+    if ('speechSynthesis' in window) {
+      loadIndonesianVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        loadIndonesianVoices();
+        if (state.activeMenu === 'vo' && state.appMode === 'noapi') render();
+      };
+    }
     render();
   </script>
 </body>
